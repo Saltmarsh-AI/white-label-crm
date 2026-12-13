@@ -4,6 +4,12 @@ A small, self-hosted CRM for a services business: target accounts, leads and the
 
 **To set up your own copy, follow [SETUP.md](SETUP.md).** It takes about 30 minutes.
 
+## Getting help
+
+- **Questions and bugs:** open an [issue](https://github.com/Saltmarsh-AI/white-label-crm/issues). It's free, and answered as time allows.
+- **Want it set up for you,** or changed to fit how your team sells? [Saltmarsh AI](https://saltmarshai.com/#contact) does that as paid work.
+- **Updates:** choose **Watch > Custom > Releases** on [the original repo](https://github.com/Saltmarsh-AI/white-label-crm) to get an email when a new version comes out.
+
 ## What it does
 
 - **Pipeline:** every open lead by stage, what's coming up next, and anything past due. Admins can filter by salesperson.
@@ -45,4 +51,4 @@ npm run dev
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The bundled fonts are under the SIL Open Font License; see `public/brand/FONTS.txt`.
+MIT. See [LICENSE](LICENSE). Made by [Saltmarsh AI](https://saltmarshai.com). The bundled fonts are under the SIL Open Font License; see `public/brand/FONTS.txt`.
