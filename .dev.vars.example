@@ -1,0 +1,5 @@
+# Copy this file to .dev.vars for local development. .dev.vars is never committed.
+# Skips the sign-in check on localhost only. Never set DEV_EMAIL in Cloudflare.
+DEV_EMAIL=you@example.com
+# Optional: turns on the Quick update assistant locally.
+# ANTHROPIC_API_KEY=

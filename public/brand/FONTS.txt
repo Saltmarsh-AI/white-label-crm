@@ -1,0 +1,2 @@
+Young Serif and Figtree are used under the SIL Open Font License 1.1 (https://openfontlicense.org).
+They're embedded in invoice PDFs. pdf-lib and @pdf-lib/fontkit (MIT) are in /vendor.

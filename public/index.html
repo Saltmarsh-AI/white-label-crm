@@ -1,0 +1,1847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>CRM</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%23243B53'/%3E%3Cpath d='M9 21 L14 15 L18 18 L23 11' stroke='%23FFFFFF' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  /* --brand and --accent are set by an admin (Team > Branding); the defaults are here. The rest follow from them. */
+  --brand:#243B53; --accent:#C2410C; --on-brand:#FFFFFF; --on-accent:#FFFFFF;
+  --brand2:color-mix(in srgb,var(--brand) 82%,white); --tint:color-mix(in srgb,var(--brand) 16%,white);
+  --tint2:color-mix(in srgb,var(--brand) 6%,white); --accent2:color-mix(in srgb,var(--accent) 85%,black);
+  --salt:#F6F7F9; --paper:#FFFFFF; --ink:#1A202C; --muted:#5A6472; --rule:#DDE2E8; --danger:#B42318; --danger2:#912018;
+  --serif:"Young Serif",Georgia,serif; --sans:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--salt);color:var(--ink);font:400 16px/1.5 var(--sans);overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:3px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(1.7rem,3.4vw,2.4rem)}
+h2{font-size:1.35rem;margin-bottom:.75rem}
+h3{font-size:1.1rem}
+.wrap{max-width:76rem;margin:0 auto;padding:0 max(4vw,16px)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+[hidden]{display:none!important}
+
+/* Top band */
+header.top{background:var(--brand);color:var(--on-brand)}
+.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:14px}
+.mark{display:flex;align-items:center;gap:.55rem;font:400 1.3rem/1 var(--serif);text-decoration:none;color:var(--on-brand);margin-right:auto}
+.mark img{height:2rem;max-width:10rem;object-fit:contain;border-radius:4px;flex:none}
+.mark svg{width:1.8rem;height:1.8rem;flex:none}
+nav.main{display:flex;flex-wrap:wrap;gap:4px}
+nav.main a{color:color-mix(in srgb,var(--on-brand) 90%,transparent);text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:500;font-size:15px}
+nav.main a:hover{background:var(--brand2)}
+nav.main a[aria-current=page]{background:var(--on-brand);color:var(--brand)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.cal>div{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);min-height:96px;padding:6px;font-size:13px;min-width:0}
+.cal .dow{min-height:0;font-weight:600;color:var(--muted);background:var(--salt);text-align:center}
+.cal .out{background:var(--salt);color:#9AA2AD}
+.cal .today{box-shadow:inset 0 0 0 2px var(--brand)}
+.cal .dn{font-weight:600;margin-bottom:4px}
+.ev{display:block;border-radius:6px;padding:2px 6px;margin:0 0 3px;text-decoration:none;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.ev.due{background:var(--tint)} .ev.bill{background:#E6EBCF} .ev.commission{background:#F3DADD}
+.ev.late{outline:2px solid var(--danger);outline-offset:-2px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted);margin:10px 0 0}
+.legend .ev{display:inline-block;margin:0}
+@media (max-width:760px){.cal-wrap{display:none}}
+.who{font-size:14px;color:color-mix(in srgb,var(--on-brand) 85%,transparent);display:flex;align-items:center;gap:8px}
+.who a{color:#fff}
+
+main.wrap{padding-top:28px;padding-bottom:64px}
+.pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:22px}
+.pagehead p{margin:.35rem 0 0}
+.crumb{font-size:14px;margin-bottom:6px}
+.crumb a{color:var(--muted)}
+
+/* Buttons and inputs */
+button,.btn{font:600 15px/1 var(--sans);border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:0 16px;min-height:42px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.primary:hover{background:var(--accent2);border-color:var(--accent2)}
+button.quiet{border-color:var(--rule);font-weight:500}
+button.danger{border-color:var(--danger);color:var(--danger)}
+button.link{border:0;background:none;padding:0;min-height:0;color:var(--muted);font-weight:500;text-decoration:underline;text-decoration-color:var(--rule)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:16px/1.4 var(--sans);color:var(--ink);background:#fff;border:1px solid #C3CAD3;border-radius:8px;padding:9px 11px;width:100%;min-height:42px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px}
+label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
+.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+.form .full{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hint{font-weight:400;color:var(--muted);font-size:13px;display:block;margin-top:3px}
+
+/* Cards and panels */
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:20px}
+.panel+.panel{margin-top:20px}
+.cols>.panel{margin-top:0}
+.panel h2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cols{display:grid;gap:20px}
+@media(min-width:960px){.cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font:400 2rem/1.1 var(--serif);color:var(--brand)}
+.stat span{font-size:14px;color:var(--muted)}
+
+/* Pipeline board */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(15rem,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.col{background:#EEF1F5;border-radius:12px;padding:10px;scroll-snap-align:start;min-height:120px}
+.col h3{font:600 14px/1.2 var(--sans);display:flex;justify-content:space-between;padding:4px 4px 10px;color:var(--brand)}
+.col.won{background:#E9EEDC}.col.lost{background:#F2ECEC}
+.card{display:block;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin-bottom:8px;text-decoration:none;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.card:hover{border-color:var(--brand)}
+.card[data-id]{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.card.dragging{opacity:.35}
+.card.ghost{position:fixed;z-index:50;pointer-events:none;margin:0;cursor:grabbing;box-shadow:0 10px 24px rgba(35,70,63,.25);transform:rotate(1.5deg)}
+.col.drop{outline:2px dashed var(--brand);outline-offset:-2px}
+.board-hint{font-size:14px;color:var(--muted);margin:-6px 0 10px}
+.card strong{display:block;font-weight:600;line-height:1.3}
+.card .acct{font-size:14px;color:var(--muted)}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--tint);color:var(--brand);white-space:nowrap}
+.chip.due{background:#F6E3E5;color:var(--danger2)}
+.chip.soon{background:#F3EDD3;color:#6B5A12}
+.chip.plain{background:#EEF1F4;color:var(--muted)}
+.chip.ok{background:#DCE8C9;color:#3C5217}
+.note-box{background:#F3EDD3;border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.scroll-x{overflow-x:auto}
+.nowrap{white-space:nowrap}
+input[type=checkbox]{width:20px;height:20px;padding:0;margin:2px 0;accent-color:var(--brand)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.panel>h2+.empty,.panel>h2+table{margin-top:0}
+@media(max-width:720px){.rows.months td{display:flex;justify-content:space-between}.rows.months td[data-l]::before{content:attr(data-l)}.rows.months td:first-child{font-weight:600}}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--on-brand);font:600 11px/26px var(--sans);text-align:center;flex:none;margin-left:auto}
+.stage{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap;display:inline-block}
+.s-New{background:#EEF1F4;color:#3F4854}.s-Contacted{background:#DDEBF0;color:#1F4E5F}.s-Meeting{background:var(--tint);color:var(--brand)}
+.s-Proposal{background:#F3EDD3;color:#6B5A12}.s-Negotiating{background:#F7E2CF;color:#7A3F0F}.s-Won{background:#DCE8C9;color:#3C5217}.s-Lost{background:#F2E1E3;color:#7E2833}
+
+/* Lists */
+.list{list-style:none;margin:0;padding:0}
+.list>li{border-top:1px solid var(--rule);padding:12px 0;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.list>li:first-child{border-top:0}
+.list .grow{flex:1 1 11rem}
+.list.tight>li{flex-wrap:nowrap;align-items:center;padding:9px 0}
+.list a.title{font-weight:600}
+.rows{width:100%;border-collapse:collapse}
+.rows th{font:600 13px/1.2 var(--sans);text-align:left;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--ink)}
+.rows td{padding:12px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.rows tr:hover td{background:#FAFBFC}
+.rows a{font-weight:600}
+@media(max-width:720px){
+  .rows thead{display:none}
+  .rows tr{display:block;border-bottom:1px solid var(--rule);padding:10px 0}
+  .rows td{display:block;border:0;padding:2px 0}
+  .rows td[data-l]:not(:empty)::before{content:attr(data-l) ": ";color:var(--muted);font-size:14px}
+  .rows td.hide-sm{display:none}
+}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.filters>*{flex:1 1 12rem;max-width:22rem}
+
+/* Activity */
+.log{list-style:none;margin:16px 0 0;padding:0}
+.log li{border-left:3px solid var(--tint);padding:4px 0 12px 14px;position:relative}
+.log li.sys{border-color:var(--rule)}
+.log .h{font-size:13.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.log .b{white-space:pre-wrap;margin-top:3px;overflow-wrap:anywhere}
+.log li.sys .b{color:var(--muted);font-size:14px;margin-top:0}
+.compose{display:grid;gap:10px}
+.compose .row{display:flex;gap:10px;flex-wrap:wrap}
+.compose select{width:auto}
+
+.prose{white-space:pre-wrap;overflow-wrap:anywhere}
+.clamp2,.clamp3{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.clamp2{-webkit-line-clamp:2}.clamp3{-webkit-line-clamp:3}
+.blurb{margin-top:3px;color:var(--ink);max-width:62ch}
+.card .desc{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.about .lbl{font-weight:700;font-size:14px;margin:12px 0 2px}
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+dl.facts dt{color:var(--muted);font-size:14px}
+dl.facts dd{margin:0;overflow-wrap:anywhere}
+
+.empty{color:var(--muted);padding:14px;border:1px dashed var(--rule);border-radius:10px;text-align:center;font-size:15px}
+.drop{border:2px dashed #C3CAD3;border-radius:12px;padding:16px;display:grid;gap:10px}
+.drop.over{border-color:var(--brand);background:var(--tint2)}
+
+/* Dialog */
+dialog{border:0;border-radius:14px;padding:0;width:min(40rem,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(24,35,31,.45)}
+dialog form.dlg{padding:22px;display:grid;gap:16px}
+dialog .dlg-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:20;max-width:calc(100vw - 32px)}
+.toast.err{background:var(--danger)}
+.gate{max-width:34rem;margin:12vh auto;text-align:center;padding:0 16px}
+.gate h1{margin-bottom:.75rem}
+footer.wrap{color:var(--muted);font-size:13px;padding-bottom:32px}
+/* Quick update (AI) */
+.ai-fab{position:fixed;right:20px;bottom:20px;z-index:15;background:var(--brand);border-color:var(--brand);color:var(--on-brand);box-shadow:0 6px 18px color-mix(in srgb,var(--brand) 30%,transparent)}
+.ai-fab:hover{background:var(--brand2)}
+.ai-fab svg{width:18px;height:18px}
+body.has-ai footer.wrap{padding-bottom:84px}
+.ai-panel{position:fixed;right:20px;bottom:20px;z-index:16;width:min(27rem,calc(100vw - 40px));max-height:min(44rem,calc(100dvh - 40px));display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--rule);border-radius:14px;box-shadow:0 20px 60px rgba(24,35,31,.25)}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.ai-head h2{margin:0;font-size:1.15rem}
+.ai-log{flex:1 1 auto;overflow-y:auto;padding:14px 16px;display:grid;gap:12px;align-content:start;min-height:8rem}
+.ai-msg{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.ai-msg p{margin:0}
+.ai-msg.me{justify-self:end;background:var(--tint);color:var(--ink);border-radius:12px 12px 2px 12px;padding:8px 12px;max-width:88%;white-space:pre-wrap}
+.ai-msg.bot{max-width:100%}
+.ai-msg.err{color:var(--danger2)}
+.ai-msg.intro{color:var(--muted)}
+.ai-msg.sep{color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--rule);padding-top:8px}
+.ai-changes{display:grid;gap:8px;margin-top:10px}
+.ai-change input{flex:none;margin-top:1px}
+.ai-change{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-weight:400;font-size:14px;cursor:pointer}
+.ai-change:has(input:not(:checked)){opacity:.6}
+.ai-change.bad{cursor:default;background:#FBF3F4;border-color:#EBCFD3}
+.ai-change b{display:block;font-weight:600;font-size:14.5px}
+.ai-change .why{color:var(--muted);font-size:13px}
+.ai-change ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.ai-change li span{color:var(--muted)}
+.ai-change s{color:var(--muted)}
+.ai-plan .actions{margin-top:10px}
+.ai-done{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
+.ai-done .no{color:var(--danger2)}
+.ai-form{border-top:1px solid var(--rule);padding:12px 16px 14px;display:grid;gap:8px}
+.ai-form textarea{min-height:76px;max-height:40vh}
+.ai-form .actions{justify-content:space-between}
+.dots::after{content:'';animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+@media (max-width:600px){
+  .ai-fab{right:12px;bottom:12px}
+  .ai-panel{right:8px;left:8px;bottom:8px;width:auto;max-height:calc(100dvh - 16px)}
+}
+@media print{.ai-fab,.ai-panel{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap toprow">
+    <a class="mark" href="#/" aria-label="Home">
+      <img id="brand-logo" alt="" hidden>
+      <svg id="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" style="fill:var(--tint)"/><path d="M9 21 L14 15 L18 18 L23 11" style="stroke:var(--brand)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="brand-name">CRM</span>
+    </a>
+    <nav class="main" id="nav" hidden>
+      <a href="#/">Pipeline</a>
+      <a href="#/leads">Leads</a>
+      <a href="#/accounts">Accounts</a>
+      <a href="#/money" id="nav-money">Money</a>
+      <a href="#/calendar" id="nav-cal" hidden>Calendar</a>
+      <a href="#/team" id="nav-team">Team</a>
+    </nav>
+    <div class="who" id="who"></div>
+  </div>
+</header>
+<main class="wrap" id="app" aria-live="polite"><p class="muted">Loading…</p></main>
+<footer class="wrap"><span id="brand-footer"></span>Private. Please don't share screenshots of client information.</footer>
+
+<dialog id="dlg"><form class="dlg" method="dialog" id="dlg-form"></form></dialog>
+
+<button type="button" class="ai-fab" id="ai-fab" hidden aria-controls="ai-panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Quick update</button>
+<section class="ai-panel" id="ai-panel" hidden aria-labelledby="ai-title">
+  <div class="ai-head"><h2 id="ai-title">Quick update</h2><button type="button" class="link" id="ai-close">Close</button></div>
+  <div class="ai-log" id="ai-log" aria-live="polite"></div>
+  <form class="ai-form" id="ai-form">
+    <label class="sr" for="ai-text">What happened?</label>
+    <textarea id="ai-text" rows="3" placeholder="Met with Dana Lee from Acme Corp. They don't have any work for us right now."></textarea>
+    <div class="actions"><span class="hint">Nothing saves until you check it.</span><button class="primary" id="ai-send">Read it</button></div>
+  </form>
+</section>
+
+<script>
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app');
+const S = { me: null, stages: [], segments: [], activityKinds: [], fileKinds: [], users: [], contractKinds: [], contractStatuses: [], creditRoles: [] };
+
+// ---------- helpers ----------
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const money = (n) => (n == null || n === '' ? '' : '$' + Number(n).toLocaleString('en-US'));
+const initials = (n) => String(n || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+const stageClass = (s) => 's-' + String(s).split(/[\s/]/)[0];
+const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+}
+function fmtWhen(ts) {
+  if (!ts) return '';
+  const d = new Date(ts.replace(' ', 'T') + 'Z');
+  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function dueChip(date) {
+  if (!date) return '';
+  const days = Math.round((new Date(date + 'T12:00:00') - new Date(todayISO() + 'T12:00:00')) / 864e5);
+  const cls = days < 0 ? 'due' : days <= 3 ? 'soon' : 'plain';
+  const label = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days === -1 ? 'Yesterday' : days < 0 ? `${-days} days late` : fmtDate(date);
+  return `<span class="chip ${cls}" title="${esc(fmtDate(date))}">${esc(label)}</span>`;
+}
+const fileSize = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  t.setAttribute('role', err ? 'alert' : 'status');
+  document.body.append(t);
+  setTimeout(() => t.remove(), err ? 6000 : 2600);
+}
+
+// ---------- branding (Team > Branding) ----------
+const DEFAULT_ICON = $('link[rel=icon]').href;
+// White or dark text, whichever has more contrast on this color.
+function onColor(hex) {
+  const n = parseInt(String(hex).slice(1), 16);
+  const lin = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  const L = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.0617 ? '#FFFFFF' : '#1A202C';
+}
+function applyBrand(b, { save = true } = {}) {
+  if (!b) return;
+  const root = document.documentElement.style;
+  if (/^#[0-9a-f]{6}$/i.test(b.color || '')) { root.setProperty('--brand', b.color); root.setProperty('--on-brand', onColor(b.color)); }
+  if (/^#[0-9a-f]{6}$/i.test(b.accent || '')) { root.setProperty('--accent', b.accent); root.setProperty('--on-accent', onColor(b.accent)); }
+  const img = $('#brand-logo'), mark = $('#brand-mark');
+  const showMark = () => { img.hidden = true; mark.style.display = ''; };
+  if (b.logo) { img.onerror = showMark; img.src = b.logo; img.hidden = false; mark.style.display = 'none'; } else showMark();
+  $('link[rel=icon]').href = b.logo || DEFAULT_ICON;
+  if (b.app) { document.title = b.app; $('#brand-name').textContent = b.app; }
+  if (save) try { localStorage.setItem('brand', JSON.stringify(b)); } catch {}
+}
+try { applyBrand(JSON.parse(localStorage.getItem('brand')), { save: false }); } catch {}
+
+async function api(path, opts = {}) {
+  const init = { method: opts.method || 'GET', headers: {}, credentials: 'same-origin' };
+  if (opts.form) init.body = opts.form;
+  else if (opts.file) { init.body = opts.file; init.headers['content-type'] = opts.file.type; }
+  else if (opts.body !== undefined) { init.body = JSON.stringify(opts.body); init.headers['content-type'] = 'application/json'; }
+  let res;
+  try { res = await fetch('/api/' + path, init); } catch { throw new Error('Can’t reach the server. Check your connection.'); }
+  if (res.redirected && !res.url.includes('/api/')) { location.reload(); throw new Error('Signing in again…'); }
+  let data = null;
+  try { data = await res.json(); } catch {}
+  if (!res.ok) {
+    const e = new Error(data?.error || `Request failed (${res.status}).`);
+    e.status = res.status;
+    throw e;
+  }
+  return data;
+}
+
+// ---------- simple form builder ----------
+// field: {n, l, t:'text'|'email'|'date'|'number'|'textarea'|'select'|'url'|'tel', o:[[value,label]], req, full, hint, ph}
+function fieldsHTML(fields, vals = {}, disabled = false) {
+  return fields.map((f) => {
+    const v = vals[f.n] ?? '';
+    const common = `name="${f.n}" ${f.req ? 'required' : ''} ${disabled ? 'disabled' : ''} ${f.ph ? `placeholder="${esc(f.ph)}"` : ''}`;
+    let input;
+    if (f.t === 'textarea') input = `<textarea ${common} rows="${f.rows || 4}">${esc(v)}</textarea>`;
+    else if (f.t === 'select') input = `<select ${common}>${f.o.map(([ov, ol]) => `<option value="${esc(ov)}" ${String(ov) === String(v ?? '') ? 'selected' : ''}>${esc(ol)}</option>`).join('')}</select>`;
+    else input = `<input type="${f.t || 'text'}" ${common} value="${esc(v)}" ${f.t === 'number' ? 'min="0" step="1" inputmode="numeric"' : ''} autocomplete="off">`;
+    return `<label class="${f.full ? 'full' : ''}">${esc(f.l)}${f.req ? '' : ''}${input}${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ''}</label>`;
+  }).join('');
+}
+function formValues(form) {
+  const o = {};
+  for (const el of form.elements) if (el.name && !el.disabled) o[el.name] = el.value;
+  return o;
+}
+
+// Opens a dialog with a form; resolves with the values when saved (onSave may throw to keep it open).
+function openDialog({ title, fields, vals, submit = 'Save', onSave, extra = '' }) {
+  const dlg = $('#dlg');
+  const form = $('#dlg-form');
+  form.innerHTML = `<div class="dlg-head"><h2 style="margin:0">${esc(title)}</h2><button type="button" class="link" data-close>Close</button></div>
+    <div class="form">${fieldsHTML(fields, vals)}</div>${extra}
+    <div class="actions"><button class="primary" value="save">${esc(submit)}</button><button type="button" class="quiet" data-close>Cancel</button></div>`;
+  form.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => dlg.close()));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button.primary');
+    btn.disabled = true;
+    try {
+      await onSave(formValues(form));
+      dlg.close();
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  dlg.showModal();
+  form.querySelector('input,select,textarea')?.focus();
+}
+
+const userOptions = (blank = 'Unassigned') =>
+  [['', blank], ...S.users.filter((u) => u.active).map((u) => [u.id, u.name + (u.role === 'admin' ? ' (admin)' : '')])];
+
+// ---------- field sets ----------
+const accountFields = () => [
+  { n: 'name', l: 'Account name', req: true },
+  { n: 'segment', l: 'Lane', t: 'select', o: S.segments.map((s) => [s, s]) },
+  { n: 'industry', l: 'Industry' },
+  { n: 'city', l: 'City' },
+  { n: 'size', l: 'Size', ph: 'e.g. 200 employees' },
+  { n: 'website', l: 'Website', t: 'url', ph: 'https://' },
+  ...(S.me.isAdmin ? [{ n: 'owner_id', l: 'Account owner', t: 'select', o: userOptions() }] : []),
+  { n: 'about', l: 'What they do', t: 'textarea', full: true, rows: 4, ph: 'Products and services, who they sell to, anything notable', hint: 'Shows on lead cards and the lead page.' },
+  { n: 'notes', l: 'Research notes', t: 'textarea', full: true },
+];
+const leadFields = (contacts = []) => [
+  { n: 'title', l: 'Lead name', req: true, full: true, ph: 'e.g. Intro call about workflow automation' },
+  { n: 'stage', l: 'Stage', t: 'select', o: S.stages.map((s) => [s, s]) },
+  ...(S.me.isAdmin ? [{ n: 'owner_id', l: 'Assigned to', t: 'select', o: userOptions() }] : []),
+  { n: 'contact_id', l: 'Main contact', t: 'select', o: [['', 'None'], ...contacts.map((c) => [c.id, c.name + (c.title ? `, ${c.title}` : '')])] },
+  { n: 'source', l: 'Source', t: 'select', o: [['', 'Pick one'], ...['Referral', 'Cold outreach', 'Website', 'Inbound', 'Network', 'Event', 'Existing client', 'Other'].map((s) => [s, s])] },
+  { n: 'referred_by', l: 'Referred by' },
+  { n: 'value', l: 'Estimated value ($)', t: 'number' },
+  { n: 'next_step', l: 'Next step', full: true, ph: 'e.g. Intro call' },
+  { n: 'next_date', l: 'Next step date', t: 'date' },
+  { n: 'notes', l: 'Background notes', t: 'textarea', full: true },
+];
+const contactFields = [
+  { n: 'name', l: 'Name', req: true }, { n: 'title', l: 'Title' }, { n: 'email', l: 'Email', t: 'email' }, { n: 'phone', l: 'Phone', t: 'tel' },
+  { n: 'email_guess', l: 'Is the email confirmed?', t: 'select', o: [['0', 'Confirmed'], ['1', 'Best guess (shows a *)']], hint: 'A reply from the address marks it confirmed.' },
+  { n: 'do_not_contact', l: 'Email outreach', t: 'select', o: [['0', 'OK to email'], ['1', 'Do not contact']], hint: 'Do not contact blocks intro and follow-up emails.' },
+  { n: 'notes', l: 'Notes', t: 'textarea', full: true, rows: 3 },
+];
+const profileFields = (admin) => [
+  { n: 'name', l: 'Name', req: true },
+  ...(admin ? [{ n: 'email', l: 'Sign-in email', t: 'email', req: true, hint: 'They sign in with this email.' }] : []),
+  { n: 'title', l: 'Title', ph: 'e.g. Sales partner' },
+  { n: 'phone', l: 'Phone', t: 'tel' },
+  { n: 'location', l: 'Location' },
+  { n: 'linkedin', l: 'LinkedIn', t: 'url', ph: 'https://linkedin.com/in/…' },
+  ...(admin ? [{ n: 'role', l: 'Access', t: 'select', o: [['sales', 'Salesperson: sees only their own leads'], ['admin', 'Admin: sees everything']] }] : []),
+  { n: 'about', l: 'About, territory, and focus', t: 'textarea', full: true, ph: 'Industries you know, people you can reach, availability…' },
+];
+
+// ---------- company info on leads ----------
+const acctFacts = (a) => [a.industry, a.city, a.size].filter(Boolean).join(' · ');
+// One or two lines on what the company does: the account's description, else the "Why it fits" line from its notes.
+const blurb = (l) => {
+  if (l.about) return l.about;
+  const m = /^(?:What they do|Why it fits):\s*(.+)$/m.exec(l.account_notes || l.notes || '');
+  return m ? m[1] : '';
+};
+const siteHref = (w) => (/^https?:\/\//i.test(w) ? w : 'https://' + w);
+const siteLink = (w) => `<a href="${esc(siteHref(w))}" target="_blank" rel="noopener">${esc(w.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`;
+const linkUrls = (t) => esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.length > 60 ? u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : u}</a>`);
+function aboutPanel(a) {
+  const facts = acctFacts(a);
+  return `<section class="panel about"><h2>About ${esc(a.name)}</h2>
+    ${facts || a.website ? `<p class="small muted" style="margin:0">${esc(facts)}${facts && a.website ? ' · ' : ''}${a.website ? siteLink(a.website) : ''}</p>` : ''}
+    <div class="lbl">What they do</div>
+    ${a.about ? `<div class="prose">${linkUrls(a.about)}</div>` : `<div class="small muted">${blurb(a) ? esc(blurb(a)) + ' ' : ''}No full description yet. Add one under "What they do" on the account page.</div>`}
+    ${a.notes ? `<details open><summary class="lbl" style="cursor:pointer">Research notes</summary><div class="small prose">${linkUrls(a.notes)}</div></details>` : ''}
+    <p class="small" style="margin:10px 0 0"><a href="#/account/${a.id}">Open the account</a></p></section>`;
+}
+
+// ---------- router ----------
+const routes = [
+  [/^\/?$/, viewPipeline], [/^\/leads$/, viewLeads], [/^\/lead\/(\d+)$/, viewLead],
+  [/^\/accounts$/, viewAccounts], [/^\/account\/(\d+)$/, viewAccount], [/^\/team$/, viewTeam], [/^\/me$/, viewMe], [/^\/money$/, viewMoney], [/^\/contract\/(\d+)$/, viewContract], [/^\/calendar$/, viewCalendar],
+];
+async function route() {
+  const path = location.hash.replace(/^#/, '') || '/';
+  document.querySelectorAll('nav.main a').forEach((a) => {
+    const h = a.getAttribute('href').slice(1);
+    const on = h === '/' ? path === '/' : path.startsWith(h) || (h === '/leads' && path.startsWith('/lead/')) || (h === '/accounts' && path.startsWith('/account/')) || (h === '/money' && path.startsWith('/contract/'));
+    a.toggleAttribute('aria-current', on);
+    if (on) a.setAttribute('aria-current', 'page');
+  });
+  for (const [re, fn] of routes) {
+    const m = path.match(re);
+    if (m) {
+      try { await fn(...m.slice(1)); } catch (e) { showError(e); }
+      window.scrollTo(0, 0);
+      return;
+    }
+  }
+  app.innerHTML = '<p>Page not found. <a href="#/">Go to the pipeline</a>.</p>';
+}
+function showError(e) {
+  app.innerHTML = `<div class="gate"><h1>That didn’t load</h1><p class="muted">${esc(e.message)}</p><p><a href="#/">Back to the pipeline</a></p></div>`;
+}
+const rerender = async () => { const y = window.scrollY; await route(); window.scrollTo(0, y); };
+
+// ---------- Pipeline ----------
+// Email outreach results, with the reply rate the outreach plan aims for (3 to 5% is a fair start, 10% or more is strong).
+function outreachStatsPanel(st) {
+  if (!st || !st.all?.sequences) return '';
+  const pct = (n, d) => d ? Math.round((n / d) * 1000) / 10 + '%' : '0%';
+  const row = (label, x) => `<li style="display:block"><b>${label}</b>
+    <div class="small" style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:2px"><span>${x.sequences || 0} emailed</span><span>${x.replies || 0} replied (${pct(x.replies, x.sequences)})</span>
+    <span>${x.positive || 0} positive</span><span>${x.booked || 0} ${x.booked === 1 ? 'call' : 'calls'} booked</span></div></li>`;
+  return `<section class="panel"><h2>Email outreach</h2><ul class="list tight">${row('Last 30 days', st.last30)}${row('All time', st.all)}</ul>
+    <p class="hint" style="margin:8px 0 0">${st.all.emails} emails sent in all${st.all.bounced ? `, ${st.all.bounced} bounced` : ''}${st.all.opted_out ? `, ${st.all.opted_out} asked not to be contacted` : ''}. A 3 to 5% reply rate is a fair start; 10% or more is strong. Mark positive replies and booked calls on each lead.</p></section>`;
+}
+
+async function viewPipeline() {
+  const [leads, ost] = await Promise.all([api('leads'), api('outreach').catch(() => null)]);
+  const owner = sessionStorage.getItem('owner') || '';
+  const shown = leads.filter((l) => !owner || String(l.owner_id) === owner);
+  const open = shown.filter((l) => !['Won', 'Lost'].includes(l.stage));
+  const late = open.filter((l) => l.next_date && l.next_date < todayISO());
+  const week = open.filter((l) => l.next_date && l.next_date >= todayISO() && l.next_date <= addDays(7));
+  const won = shown.filter((l) => l.stage === 'Won');
+  const openValue = open.reduce((s, l) => s + (l.value || 0), 0);
+  const upcoming = open.filter((l) => l.next_date).sort((a, b) => a.next_date.localeCompare(b.next_date)).slice(0, 8);
+
+  app.innerHTML = `
+    <div class="pagehead">
+      <div><h1>${S.me.isAdmin ? 'Pipeline' : 'My pipeline'}</h1><p class="muted">${S.me.isAdmin ? 'Every lead, by stage.' : 'The leads assigned to you, by stage.'}</p></div>
+      <div class="actions">
+        ${S.me.isAdmin ? `<select id="owner" aria-label="Show leads for" style="width:auto"><option value="">Everyone’s leads</option>${S.users.map((u) => `<option value="${u.id}" ${String(u.id) === owner ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>` : ''}
+        <button class="primary" id="new-lead">New lead</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${open.length}</b><span>Open leads</span></div>
+      <div class="stat"><b>${week.length}</b><span>Next steps this week</span></div>
+      <div class="stat"><b style="${late.length ? 'color:var(--danger)' : ''}">${late.length}</b><span>Past due</span></div>
+      <div class="stat"><b>${openValue ? money(openValue) : won.length}</b><span>${openValue ? 'Open pipeline value' : 'Won'}</span></div>
+    </div>
+    <div class="cols" style="margin-bottom:24px">
+      <section class="panel"><h2>Coming up</h2>
+        ${upcoming.length ? `<ul class="list">${upcoming.map((l) => `<li>
+          <div style="min-width:5.5rem">${dueChip(l.next_date)}</div>
+          <div class="grow"><a class="title" href="#/lead/${l.id}">${esc(l.next_step || l.title)}</a><div class="small muted">${esc(l.account)} · ${esc(l.title)}</div></div>
+          <span class="stage ${stageClass(l.stage)}">${esc(l.stage)}</span></li>`).join('')}</ul>` : '<div class="empty">No dated next steps. Add a next step date to a lead and it shows up here.</div>'}
+      </section>
+      ${outreachStatsPanel(ost)}
+      <section class="panel"><h2>By stage</h2>
+        <ul class="list tight">${S.stages.map((s) => { const ls = shown.filter((l) => l.stage === s); return `<li><span class="stage ${stageClass(s)}">${esc(s)}</span><span class="grow"></span><b>${ls.length}</b>${ls.some((l) => l.value) ? `<span class="muted small">${money(ls.reduce((a, l) => a + (l.value || 0), 0))}</span>` : ''}</li>`; }).join('')}</ul>
+      </section>
+    </div>
+    <h2>Board</h2>
+    <p class="board-hint">Drag a card to another column to change its stage. On a phone, press and hold a card first.</p>
+    <div class="board" role="list">
+      ${S.stages.map((s) => { const ls = shown.filter((l) => l.stage === s); return `<section class="col ${s === 'Won' ? 'won' : s === 'Lost' ? 'lost' : ''}" role="listitem" aria-label="${esc(s)}" data-stage="${esc(s)}">
+        <h3><span>${esc(s)}</span><span>${ls.length}</span></h3>
+        ${ls.map((l) => `<a class="card" href="#/lead/${l.id}" data-id="${l.id}" draggable="false"><strong>${esc(l.title)}</strong><span class="acct">${esc(l.account)}${l.industry ? ' · ' + esc(l.industry) : ''}</span>${blurb(l) ? `<span class="desc clamp2">${esc(blurb(l))}</span>` : ''}
+          <div class="meta">${dueChip(l.next_date)}${l.value ? `<span class="chip plain">${money(l.value)}</span>` : ''}<span class="avatar" title="${esc(l.owner || 'Unassigned')}">${esc(l.owner ? initials(l.owner) : '–')}</span></div></a>`).join('')}
+      </section>`; }).join('')}
+    </div>`;
+  $('#owner')?.addEventListener('change', (e) => { sessionStorage.setItem('owner', e.target.value); rerender(); });
+  $('#new-lead').onclick = () => newLead();
+  enableBoardDrag();
+}
+
+// Drag cards between board columns to change a lead's stage. Pointer events cover mouse,
+// pen, and touch. Touch needs a short press-and-hold so the board still scrolls normally.
+function enableBoardDrag() {
+  const board = $('.board');
+  if (!board) return;
+  let st = null;
+  const colAt = (x, y) => document.elementFromPoint(x, y)?.closest('.col[data-stage]');
+  const setCount = (col) => { col.querySelector('h3 span:last-child').textContent = col.querySelectorAll('.card[data-id]').length; };
+  const clear = () => {
+    if (!st) return;
+    clearTimeout(st.timer);
+    st.ghost?.remove();
+    st.card.classList.remove('dragging');
+    board.querySelectorAll('.col.drop').forEach((c) => c.classList.remove('drop'));
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', cancel);
+    document.removeEventListener('touchmove', block);
+    st = null;
+  };
+  const block = (e) => { if (st?.active) e.preventDefault(); };
+  const start = () => {
+    const r = st.card.getBoundingClientRect();
+    st.active = true;
+    st.dx = st.x - r.left; st.dy = st.y - r.top;
+    st.ghost = st.card.cloneNode(true);
+    st.ghost.classList.add('ghost');
+    st.ghost.style.width = r.width + 'px';
+    document.body.appendChild(st.ghost);
+    st.card.classList.add('dragging');
+    place(st.x, st.y);
+    if (navigator.vibrate && st.touch) navigator.vibrate(15);
+  };
+  const place = (x, y) => {
+    st.ghost.style.left = (x - st.dx) + 'px';
+    st.ghost.style.top = (y - st.dy) + 'px';
+    const col = colAt(x, y);
+    board.querySelectorAll('.col.drop').forEach((c) => { if (c !== col) c.classList.remove('drop'); });
+    if (col && col !== st.from) col.classList.add('drop');
+    // Scroll the board sideways when dragging near its edges.
+    const b = board.getBoundingClientRect();
+    if (x > b.right - 40) board.scrollLeft += 14; else if (x < b.left + 40) board.scrollLeft -= 14;
+  };
+  function move(e) {
+    if (!st) return;
+    if (!st.active) {
+      const far = Math.hypot(e.clientX - st.x, e.clientY - st.y) > 8;
+      if (st.touch) { if (far) clear(); return; } // finger moved before the hold: let it scroll
+      if (!far) return;
+      start();
+    }
+    e.preventDefault();
+    place(e.clientX, e.clientY);
+  }
+  async function up(e) {
+    if (!st) return;
+    if (!st.active) { clear(); return; }
+    const { card, from } = st;
+    const to = colAt(e.clientX, e.clientY);
+    clear();
+    card.addEventListener('click', (ev) => ev.preventDefault(), { once: true, capture: true });
+    if (!to || to === from) return;
+    const stage = to.dataset.stage;
+    to.querySelector('h3').after(card);
+    setCount(from); setCount(to);
+    try {
+      await api('leads/' + card.dataset.id, { method: 'PUT', body: { stage } });
+      toast('Moved to ' + stage);
+    } catch (err) { toast(err.message, true); }
+    rerender();
+  }
+  function cancel() { clear(); }
+  board.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.card[data-id]');
+    if (!card || e.button > 0 || st) return;
+    st = { card, from: card.closest('.col'), x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', active: false };
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
+    if (st.touch) {
+      document.addEventListener('touchmove', block, { passive: false });
+      st.timer = setTimeout(() => { if (st && !st.active) start(); }, 350);
+    }
+  });
+  board.addEventListener('contextmenu', (e) => { if (e.target.closest('.card[data-id]')) e.preventDefault(); });
+  board.addEventListener('dragstart', (e) => e.preventDefault());
+}
+function addDays(n) { const d = new Date(todayISO() + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+
+async function newLead(accountId) {
+  const accounts = await api('accounts');
+  const fields = [
+    { n: 'account_id', l: 'Account', t: 'select', o: [['', accounts.length ? 'Pick an account' : 'No accounts yet'], ...accounts.map((a) => [a.id, a.name])] },
+    { n: 'new_account', l: 'Or a new account', ph: 'Company or school name', hint: 'Leave blank if you picked one.' },
+    { n: 'new_segment', l: 'New account’s lane', t: 'select', o: S.segments.map((x) => [x, x]) },
+    ...leadFields([]).filter((f) => !['contact_id', 'notes'].includes(f.n)),
+  ];
+  openDialog({
+    title: 'New lead', fields, vals: { account_id: accountId || '', stage: 'New', owner_id: S.me.id }, submit: 'Add lead',
+    onSave: async (v) => {
+      if (!v.account_id) {
+        if (!v.new_account.trim()) throw new Error('Pick an account or type a new one.');
+        const a = await api('accounts', { method: 'POST', body: { name: v.new_account, segment: v.new_segment } });
+        v.account_id = a.id;
+      }
+      const l = await api('leads', { method: 'POST', body: v });
+      toast('Lead added');
+      location.hash = `#/lead/${l.id}`;
+    },
+  });
+}
+
+// ---------- Leads list ----------
+async function viewLeads() {
+  const leads = await api('leads');
+  const q = sessionStorage.getItem('lq') || '';
+  const st = sessionStorage.getItem('ls') || 'open';
+  app.innerHTML = `
+    <div class="pagehead"><div><h1>${S.me.isAdmin ? 'Leads' : 'My leads'}</h1><p class="muted">${leads.length} total</p></div>
+      <button class="primary" id="new-lead">New lead</button></div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search leads, companies, people, industries" value="${esc(q)}" aria-label="Search">
+      <select id="st" aria-label="Stage"><option value="open">Open leads</option><option value="">All stages</option>${S.stages.map((s) => `<option ${s === st ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+    </div>
+    <div id="rows"></div>`;
+  $('#st').value = st;
+  const draw = () => {
+    const qq = $('#q').value.trim().toLowerCase();
+    const ss = $('#st').value;
+    sessionStorage.setItem('lq', $('#q').value); sessionStorage.setItem('ls', ss);
+    const rows = leads.filter((l) => (ss === 'open' ? !['Won', 'Lost'].includes(l.stage) : !ss || l.stage === ss) &&
+      (!qq || [l.title, l.account, l.owner, l.contact, l.referred_by, l.next_step, l.industry, l.city, l.about].join(' ').toLowerCase().includes(qq)));
+    $('#rows').innerHTML = rows.length ? `<table class="rows"><thead><tr><th>Lead</th><th>Stage</th><th>Next step</th>${S.me.isAdmin ? '<th>Assigned to</th>' : ''}<th>Value</th></tr></thead><tbody>
+      ${rows.map((l) => { const b = blurb(l), facts = acctFacts(l); return `<tr><td><a href="#/lead/${l.id}">${esc(l.title)}</a><div class="small muted">${esc(l.account)}${l.contact ? ' · ' + esc(l.contact) : ''}</div>
+        ${facts ? `<div class="small muted">${esc(facts)}</div>` : ''}${b ? `<div class="small blurb clamp3" title="${esc(b)}">${esc(b)}</div>` : ''}</td>
+        <td><span class="stage ${stageClass(l.stage)}">${esc(l.stage)}</span></td>
+        <td data-l="Next">${l.next_step || l.next_date ? `${esc(l.next_step || '')} ${dueChip(l.next_date)}` : ''}</td>
+        ${S.me.isAdmin ? `<td data-l="Assigned to">${esc(l.owner || 'Unassigned')}</td>` : ''}
+        <td data-l="Value">${money(l.value)}</td></tr>`; }).join('')}</tbody></table>`
+      : `<div class="empty">${leads.length ? 'No leads match.' : 'No leads yet. Add your first one.'}</div>`;
+  };
+  $('#q').oninput = draw; $('#st').onchange = draw;
+  $('#new-lead').onclick = () => newLead();
+  draw();
+}
+
+// ---------- Lead detail ----------
+async function viewLead(id) {
+  const l = await api('leads/' + id);
+  app.innerHTML = `
+    <div class="crumb"><a href="#/leads">Leads</a> · <a href="#/account/${l.account.id}">${esc(l.account.name)}</a></div>
+    <div class="pagehead"><div><h1>${esc(l.title)}</h1>
+      <p class="muted">${esc(l.account.name)} · ${l.owner ? 'Assigned to ' + esc(l.owner.name) : 'Unassigned'}</p></div>
+      <div class="actions"><label style="font-weight:600">Stage <select id="stage" style="width:auto;margin-left:6px">${S.stages.map((s) => `<option ${s === l.stage ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label></div>
+    </div>
+    <div class="cols">
+      <div>
+        ${aboutPanel(l.account)}
+        <section class="panel"><h2>Notes and calls</h2>
+          <form class="compose" id="compose">
+            <textarea name="body" placeholder="What happened? What did you learn? What’s next?" required rows="3"></textarea>
+            <div class="row"><select name="kind" aria-label="Type">${S.activityKinds.map((k) => `<option>${esc(k)}</option>`).join('')}</select><button class="primary">Add note</button></div>
+          </form>
+          <ul class="log">${l.activities.map((a) => `<li class="${['Stage', 'Assigned'].includes(a.kind) ? 'sys' : ''}">
+            <div class="h"><b>${esc(a.kind)}</b><span>${esc(a.author || (a.user_id ? '' : 'Automatic'))}</span><span>${esc(fmtWhen(a.created_at))}</span>
+            ${(S.me.isAdmin || (a.user_id === S.me.id && !['Stage', 'Assigned'].includes(a.kind))) ? `<button class="link" data-del-act="${a.id}">Remove</button>` : ''}</div>
+            <div class="b">${esc(a.body)}</div></li>`).join('') || '<li class="sys"><div class="b">No notes yet.</div></li>'}</ul>
+        </section>
+        ${filesPanel(l.files, { lead_id: l.id, account_id: l.account.id })}
+      </div>
+      <div>
+        ${contractsPanel(l)}
+        <section class="panel"><h2>Details</h2>
+          <form id="lead-form"><div class="form">${fieldsHTML(leadFields(l.contacts).filter((f) => f.n !== 'stage'), l)}</div>
+          <div class="actions" style="margin-top:14px"><button class="primary">Save changes</button>
+          ${S.me.isAdmin ? '<button type="button" class="danger" id="del-lead">Delete lead</button>' : ''}</div></form>
+        </section>
+        ${outreachPanel(l.outreach)}
+        ${l.contacts.length ? `<section class="panel"><h2>Contacts at ${esc(l.account.name)}</h2><ul class="list">${l.contacts.map(contactLi).join('')}</ul></section>` : ''}
+      </div>
+    </div>`;
+  app.querySelectorAll('[data-outcome]').forEach((el) => (el.onchange = async () => {
+    try { await api(`outreach/${el.dataset.outcome}/result`, { method: 'PUT', body: { outcome: el.value } }); toast('Saved'); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+  app.querySelectorAll('[data-booked]').forEach((el) => (el.onchange = async () => {
+    try { await api(`outreach/${el.dataset.booked}/result`, { method: 'PUT', body: { booked: el.checked } }); toast(el.checked ? 'Marked call booked' : 'Unmarked'); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+  app.querySelectorAll('[data-stop-seq]').forEach((b) => (b.onclick = async () => {
+    try { await api(`outreach/${b.dataset.stopSeq}/stop`, { method: 'POST' }); toast('Follow-ups stopped'); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+  $('#add-contract')?.addEventListener('click', () => newContract({ lead_id: l.id, title: l.title.replace(/\s*\(Tier [A-C]\)$/, '') }));
+  wireIntro(l.contacts, { account: l.account.name, segment: l.account.segment, lead_id: l.id });
+  $('#stage').onchange = async (e) => {
+    try { await api('leads/' + id, { method: 'PUT', body: { stage: e.target.value } }); toast('Stage updated'); rerender(); }
+    catch (err) { toast(err.message, true); }
+  };
+  $('#compose').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api(`leads/${id}/activities`, { method: 'POST', body: formValues(e.target) }); toast('Note added'); rerender(); }
+    catch (err) { toast(err.message, true); }
+  };
+  app.querySelectorAll('[data-del-act]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('Remove this note?')) return;
+    try { await api('activities/' + b.dataset.delAct, { method: 'DELETE' }); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+  $('#lead-form').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api('leads/' + id, { method: 'PUT', body: formValues(e.target) }); toast('Saved'); rerender(); }
+    catch (err) { toast(err.message, true); }
+  };
+  $('#del-lead')?.addEventListener('click', async () => {
+    if (!confirm('Delete this lead and its notes? Files stay on the account.')) return;
+    try { await api('leads/' + id, { method: 'DELETE' }); toast('Lead deleted'); location.hash = '#/leads'; } catch (err) { toast(err.message, true); }
+  });
+  wireFiles();
+}
+
+// Intro email sequences on this lead: where each one stands.
+function outreachPanel(list) {
+  if (!list?.length) return '';
+  const status = (o) => o.replied_at ? ['ok', 'Replied ' + fmtWhen(o.replied_at)]
+    : o.stopped_at ? [o.stop_reason === 'Bounced' ? 'due' : 'plain', o.stop_reason || 'Stopped']
+    : o.next_date ? ['soon', `Follow-up ${o.step} of 2 on ${fmtDate(o.next_date)}`]
+    : o.step >= 3 ? ['plain', 'All 3 emails sent, no reply'] : ['plain', 'No follow-ups'];
+  return `<section class="panel"><h2>Email outreach</h2><ul class="list">${list.map((o) => {
+    const [cls, txt] = status(o);
+    return `<li><div class="grow"><b>${esc(o.contact)}</b> <span class="small muted">${esc(o.to_email)}</span>
+      <div class="small muted">"${esc(o.subject)}" · ${o.step} of 3 sent · last ${esc(fmtWhen(o.last_sent_at))}${o.threaded ? '' : ' · reply tracking off for this one'}</div>
+      ${o.last_error ? `<div class="small" style="color:var(--danger2)">Last try failed: ${esc(o.last_error)}. It'll try again next workday.</div>` : ''}
+      <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px"><span class="chip ${cls}">${esc(txt)}</span>${o.outcome ? `<span class="chip ${o.outcome === 'Positive' ? 'ok' : 'plain'}">${esc(o.outcome)}</span>` : ''}${o.booked_at ? `<span class="chip ok">Call booked</span>` : ''}</div>
+      <div class="actions" style="margin-top:8px">
+        <select data-outcome="${o.id}" aria-label="How did the reply go?" style="width:auto"><option value="">${o.replied_at ? 'How was the reply?' : 'Mark a reply…'}</option>${['Positive', 'Not now', 'Not interested'].map((x) => `<option ${o.outcome === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+        <label class="small" style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-booked="${o.id}" ${o.booked_at ? 'checked' : ''}> Call booked</label>
+        ${!o.replied_at && !o.stopped_at && o.next_date ? `<button class="quiet" data-stop-seq="${o.id}">Stop follow-ups</button>` : ''}</div></div></li>`;
+  }).join('')}</ul></section>`;
+}
+
+const contactLi = (c) => `<li><div class="grow"><b>${esc(c.name)}</b>${c.title ? `<div class="small muted">${esc(c.title)}</div>` : ''}
+  <div class="small">${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${c.email_guess ? '<span title="Best guess, not confirmed" style="font-weight:700"> *</span>' : ''}` : ''}${c.email && c.phone ? ' · ' : ''}${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ''}</div>
+  ${c.notes ? `<div class="small muted prose">${esc(c.notes)}</div>` : ''}
+  ${c.do_not_contact ? `<div style="margin-top:4px"><span class="chip due" title="${esc(c.dnc_reason || '')}">Do not contact</span></div>` : ''}</div>
+  <div class="actions">${c.email && !c.do_not_contact ? `<button class="quiet" data-intro="${c.id}">Intro email</button>` : ''}${c.account_id !== undefined ? `<button class="link" data-edit-contact="${c.id}">Edit</button>` : ''}</div></li>`;
+
+// ---------- intro emails ----------
+// Fills the template for one person, opens it as an Outlook draft, and logs it on the lead.
+async function introEmail(c, { account, segment, lead_id }) {
+  const [t, ol] = await Promise.all([api('email-templates'), api('outlook').catch(() => ({}))]);
+  const lane2 = segment === S.segments[1];
+  // Same rules as the server: {First name} or {first_name}, and a sentence with {Bookings link} is dropped until a link is saved.
+  const fill = (str) => {
+    let x = String(str || '');
+    if (!t.bookings_url) x = x.replace(/[^.!?\n]*\{bookings[ _]?link\}[^.!?\n]*[.!?]?/gi, '').replace(/[ \t]+\n/g, '\n');
+    return x.replace(/\{first[ _]?name\}/gi, (c.name || '').trim().split(/\s+/)[0] || 'there')
+      .replace(/\{company\}/gi, account || 'your team')
+      .replace(/\{bookings[ _]?link\}/gi, t.bookings_url || '')
+      .replace(/\{address\}\n?/gi, t.address ? t.address.replace(/\r?\n/g, ', ') + '\n' : '');
+  };
+  openDialog({
+    title: 'Intro email to ' + c.name, submit: ol.connected ? 'Send from ' + ol.email : 'Open in Outlook',
+    fields: [
+      { n: 'to', l: 'To', full: true },
+      { n: 'subject', l: 'Subject', full: true, req: true },
+      { n: 'body', l: 'Message', t: 'textarea', rows: 14, full: true, req: true },
+      ...(ol.connected ? [{ n: 'followups', l: 'If there’s no reply', t: 'select', full: true,
+        o: [['1', 'Send 2 short follow-ups in the same thread (4 and about 10 business days later)'], ['0', 'Don’t send follow-ups']] }] : []),
+    ],
+    vals: { followups: '1', to: c.email, subject: fill(lane2 ? t.email_lane2_subject : t.email_lane1_subject), body: fill(lane2 ? t.email_lane2_body : t.email_lane1_body) },
+    extra: `${c.email_guess ? '<p class="hint" style="margin:0 0 8px"><b>* This email is a best guess, not confirmed.</b> If it bounces, the CRM stops the follow-ups and logs it on the lead.</p>' : ''}<p class="hint" style="margin:0">${esc(lane2 ? S.segments[1] : S.segments[0])} template, personalized for ${esc(c.name)}. Edit anything here first.
+      ${ol.connected ? `It sends right away from ${esc(ol.email)} and lands in your Sent folder. Your signature from My profile goes where [signature] is.` : `Outlook opens with this filled in so you can send it.${ol.configured ? ' <a href="#/me">Connect your Outlook</a> to send from here instead.' : ''}`}
+      The CRM logs it on the lead, moves the lead to Contacted, and sets the next step.${ol.connected && ol.tracking ? ' Replies show up on the lead, and any reply stops the follow-ups.' : ''}${ol.connected && !ol.tracking ? ' <b>Reconnect Outlook on My profile</b> to turn on reply tracking and same-thread follow-ups.' : ''}${t.address ? '' : ' <b>Add your mailing address in Invoice settings</b> so it appears in the sign-off.'}</p>`,
+    onSave: async (v) => {
+      if (ol.connected) {
+        const r = await api('outreach', { method: 'POST', body: { contact_id: c.id, lead_id, subject: v.subject, to: v.to, body: v.body, send: true, followups: v.followups } });
+        toast(`Sent to ${v.to}. ${r.followups ? `First follow-up goes out ${fmtDate(r.next_date)} if there's no reply.` : `Follow-up reminder set for ${fmtDate(r.next_date)}.`}`);
+        rerender();
+        return;
+      }
+      const plainSig = [S.me.name, S.me.title ? S.me.title + ', ' + S.brand.company : S.brand.company, S.me.email].join('\n');
+      const text = v.body.replace(/^\[signature\][ \t]*$/m, plainSig);
+      location.href = `mailto:${encodeURIComponent(v.to)}?subject=${encodeURIComponent(v.subject)}&body=${encodeURIComponent(text)}`;
+      const r = await api('outreach', { method: 'POST', body: { contact_id: c.id, lead_id, subject: v.subject } });
+      toast(`Logged. Follow-up set for ${fmtDate(r.next_date)}.`);
+      setTimeout(rerender, 400);
+    },
+  });
+}
+function wireIntro(contacts, ctx) {
+  app.querySelectorAll('[data-intro]').forEach((b) => (b.onclick = () =>
+    introEmail(contacts.find((x) => String(x.id) === b.dataset.intro), ctx).catch((err) => toast(err.message, true))));
+}
+
+// Lane names, colors, and logo. Colors preview live; Cancel puts the old ones back.
+async function brandingDialog() {
+  const st = await api('settings');
+  const before = { ...S.brand };
+  let saved = false;
+  openDialog({
+    title: 'Branding', submit: 'Save branding', vals: st,
+    fields: [
+      { n: 'lane_1', l: 'Lane 1', req: true, hint: 'A target market, like Manufacturers.' },
+      { n: 'lane_2', l: 'Lane 2', req: true, hint: 'Your second market. Each lane gets its own intro emails.' },
+      { n: 'brand_color', l: 'Main color', t: 'color', hint: 'The top bar, headings, and invoice header.' },
+      { n: 'accent_color', l: 'Accent color', t: 'color', hint: 'Buttons, links, and the line on invoices.' },
+    ],
+    extra: `<div class="form" style="margin-top:12px"><label class="full">Logo<input type="file" id="logo-file" accept="image/png,image/jpeg">
+        <span class="hint">PNG or JPG, under 1 MB. A square image works best. It shows in the top bar and on invoices.</span></label>
+      ${S.brand.logo ? `<label class="full"><img src="${esc(S.brand.logo)}" alt="Current logo" style="height:48px;max-width:12rem;object-fit:contain;border-radius:6px">
+        <span><input type="checkbox" id="logo-remove"> Remove the current logo</span></label>` : ''}</div>
+      <p class="hint" style="margin:0">Renaming a lane moves its accounts with it. Text on your colors switches between white and dark so it stays readable.</p>`,
+    onSave: async (v) => {
+      await api('settings', { method: 'PUT', body: v });
+      const file = $('#logo-file').files[0];
+      if (file) await api('brand/logo', { method: 'POST', file });
+      else if ($('#logo-remove')?.checked) await api('brand/logo', { method: 'DELETE' });
+      saved = true;
+      await refreshMe();
+      rerender();
+      toast('Branding saved');
+    },
+  });
+  const form = $('#dlg-form');
+  form.querySelectorAll('input[type=color]').forEach((el) => (el.oninput = () =>
+    applyBrand({ ...before, color: form.elements.brand_color.value, accent: form.elements.accent_color.value }, { save: false })));
+  $('#dlg').addEventListener('close', () => { if (!saved) applyBrand(before); }, { once: true });
+}
+
+async function emailTemplatesDialog() {
+  const t = await api('email-templates');
+  const [L1, L2] = S.segments;
+  openDialog({
+    title: 'Email templates', submit: 'Save templates', vals: t,
+    fields: [
+      { n: 'bookings_url', l: 'Bookings link', full: true, t: 'url', ph: 'https://outlook.office.com/book/...', hint: 'Fills {bookings_link}. Until it’s set, the sentence with the link is left out.' },
+      { n: 'email_lane1_subject', l: `${L1}: intro subject`, full: true },
+      { n: 'email_lane1_body', l: `${L1}: intro`, t: 'textarea', rows: 10, full: true },
+      { n: 'email_lane1_followup1_body', l: `${L1}: follow-up 1 (4 business days later)`, t: 'textarea', rows: 8, full: true },
+      { n: 'email_lane1_followup2_body', l: `${L1}: follow-up 2, the last (about business day 10)`, t: 'textarea', rows: 7, full: true },
+      { n: 'email_lane2_subject', l: `${L2}: intro subject`, full: true },
+      { n: 'email_lane2_body', l: `${L2}: intro`, t: 'textarea', rows: 10, full: true },
+      { n: 'email_lane2_followup1_body', l: `${L2}: follow-up 1`, t: 'textarea', rows: 7, full: true },
+      { n: 'email_lane2_followup2_body', l: `${L2}: follow-up 2, the last`, t: 'textarea', rows: 6, full: true },
+    ],
+    extra: `<p class="hint" style="margin:0">Use {first_name}, {company}, {bookings_link}, and {address} ({First name} and {Company} work too). Each account gets the emails for its lane (${esc(L1)} or ${esc(L2)}). Rename lanes under Branding. Follow-ups go out as replies in the same thread, on weekdays between 8 AM and 5 PM (the CRM’s time zone), and any reply stops them.</p>
+      <div class="actions"><button type="button" class="quiet" id="tpl-test">Send me a test of each</button><span class="hint">Saves first, then sends all six to your own inbox.</span></div>`,
+    onSave: async (v) => { await api('email-templates', { method: 'PUT', body: v }); toast('Templates saved'); },
+  });
+  $('#tpl-test').onclick = async (e) => {
+    e.target.disabled = true;
+    try {
+      await api('email-templates', { method: 'PUT', body: formValues($('#dlg-form')) });
+      const r = await api('outlook/test-templates', { method: 'POST' });
+      toast(`Sent ${r.sent.length} test emails to ${r.to}`);
+    } catch (err) { toast(err.message, true); }
+    e.target.disabled = false;
+  };
+}
+
+// ---------- Files ----------
+function filesPanel(files, target) {
+  return `<section class="panel"><h2>SOWs and files</h2>
+    <form class="drop" id="upload" data-lead="${target.lead_id || ''}" data-account="${target.account_id}">
+      <label>File<input type="file" name="file" required></label>
+      <div class="form"><label>Type<select name="kind">${S.fileKinds.map((k) => `<option>${esc(k)}</option>`).join('')}</select></label>
+      <label>Note<input name="note" placeholder="e.g. v0.3 with Greg’s edits"></label></div>
+      <div class="actions"><button class="primary">Upload</button><span class="hint">Up to 20 MB. You can also drop a file here.</span></div>
+    </form>
+    ${files.length ? `<ul class="list" style="margin-top:12px">${files.map((f) => `<li>
+      <span class="chip ${f.kind === 'SOW' ? '' : 'plain'}">${esc(f.kind)}</span>
+      <div class="grow"><a class="title" href="/api/files/${f.id}${/pdf|image|text\/plain/.test(f.mime || '') ? '?view=1' : ''}" target="_blank" rel="noopener">${esc(f.name)}</a>
+      <div class="small muted">${fileSize(f.size)} · ${esc(f.uploaded_by || '')} · ${esc(fmtWhen(f.created_at))}${!target.lead_id && f.lead_title ? ' · ' + esc(f.lead_title) : ''}</div>
+      ${f.note ? `<div class="small">${esc(f.note)}</div>` : ''}</div>
+      <a class="small" href="/api/files/${f.id}">Download</a>
+      ${S.me.isAdmin || f.uploaded_by_id === S.me.id ? `<button class="link" data-del-file="${f.id}">Remove</button>` : ''}</li>`).join('')}</ul>`
+      : '<p class="muted small" style="margin:12px 0 0">No files yet.</p>'}
+  </section>`;
+}
+function wireFiles() {
+  const f = $('#upload');
+  if (!f) return;
+  const input = f.querySelector('input[type=file]');
+  f.ondragover = (e) => { e.preventDefault(); f.classList.add('over'); };
+  f.ondragleave = () => f.classList.remove('over');
+  f.ondrop = (e) => { e.preventDefault(); f.classList.remove('over'); if (e.dataTransfer.files.length) input.files = e.dataTransfer.files; };
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    if (!input.files[0]) return toast('Choose a file first.', true);
+    if (input.files[0].size > 20 * 1048576) return toast('Files can be up to 20 MB.', true);
+    const fd = new FormData(f);
+    fd.set('account_id', f.dataset.account);
+    if (f.dataset.lead) fd.set('lead_id', f.dataset.lead);
+    const btn = f.querySelector('button.primary');
+    btn.disabled = true; btn.textContent = 'Uploading…';
+    try { await api('files', { method: 'POST', form: fd }); toast('Uploaded'); rerender(); }
+    catch (err) { toast(err.message, true); btn.disabled = false; btn.textContent = 'Upload'; }
+  };
+  app.querySelectorAll('[data-del-file]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('Remove this file? This can’t be undone.')) return;
+    try { await api('files/' + b.dataset.delFile, { method: 'DELETE' }); toast('File removed'); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+}
+
+// ---------- Accounts ----------
+async function viewAccounts() {
+  const accts = await api('accounts');
+  app.innerHTML = `
+    <div class="pagehead"><div><h1>Accounts</h1><p class="muted">Target companies and schools${S.me.isAdmin ? '' : ' you work with'}.</p></div>
+      <button class="primary" id="new-acct">New account</button></div>
+    <div class="filters"><input type="search" id="q" placeholder="Search accounts" aria-label="Search accounts">
+      <select id="seg" aria-label="Lane"><option value="">All lanes</option>${S.segments.map((s) => `<option>${esc(s)}</option>`).join('')}</select></div>
+    <div id="rows"></div>`;
+  const draw = () => {
+    const q = $('#q').value.trim().toLowerCase(), seg = $('#seg').value;
+    const rows = accts.filter((a) => (!seg || a.segment === seg) && (!q || [a.name, a.industry, a.city, a.owner].join(' ').toLowerCase().includes(q)));
+    $('#rows').innerHTML = rows.length ? `<table class="rows"><thead><tr><th>Account</th><th>Lane</th><th>Open leads</th><th>Files</th>${S.me.isAdmin ? '<th>Owner</th>' : ''}</tr></thead><tbody>
+      ${rows.map((a) => `<tr><td><a href="#/account/${a.id}">${esc(a.name)}</a><div class="small muted">${esc([a.industry, a.city].filter(Boolean).join(' · '))}</div></td>
+      <td data-l="Lane">${esc(a.segment)}</td><td data-l="Open leads">${a.open_leads}</td><td data-l="Files">${a.files}</td>
+      ${S.me.isAdmin ? `<td data-l="Owner">${esc(a.owner || '')}</td>` : ''}</tr>`).join('')}</tbody></table>`
+      : `<div class="empty">${accts.length ? 'No accounts match.' : 'No accounts yet.'}</div>`;
+  };
+  $('#q').oninput = draw; $('#seg').onchange = draw; draw();
+  $('#new-acct').onclick = () => openDialog({
+    title: 'New account', fields: accountFields(), vals: { segment: S.segments[0], owner_id: S.me.id }, submit: 'Add account',
+    onSave: async (v) => { const a = await api('accounts', { method: 'POST', body: v }); toast('Account added'); location.hash = '#/account/' + a.id; },
+  });
+}
+
+async function viewAccount(id) {
+  const a = await api('accounts/' + id);
+  app.innerHTML = `
+    <div class="crumb"><a href="#/accounts">Accounts</a></div>
+    <div class="pagehead"><div><h1>${esc(a.name)}</h1><p class="muted">${esc([a.segment, a.industry, a.city].filter(Boolean).join(' · '))}${a.owner ? ' · Owner: ' + esc(a.owner) : ''}</p></div>
+      <button class="primary" id="new-lead">New lead here</button></div>
+    <div class="cols">
+      <div>
+        <section class="panel"><h2>Leads</h2>
+          ${a.leads.length ? `<ul class="list">${a.leads.map((l) => `<li><div class="grow"><a class="title" href="#/lead/${l.id}">${esc(l.title)}</a>
+            <div class="small muted">${esc(l.owner || 'Unassigned')}${l.next_step ? ' · Next: ' + esc(l.next_step) : ''}</div></div>
+            ${dueChip(l.next_date)}<span class="stage ${stageClass(l.stage)}">${esc(l.stage)}</span></li>`).join('')}</ul>` : '<div class="empty">No leads on this account yet.</div>'}
+        </section>
+        ${filesPanel(a.files, { account_id: a.id })}
+      </div>
+      <div>
+        <section class="panel"><h2>People <button class="quiet" id="add-contact">Add person</button></h2>
+          ${a.contacts.length ? `<ul class="list">${a.contacts.map(contactLi).join('')}</ul>` : '<p class="muted small" style="margin:0">No contacts yet.</p>'}
+        </section>
+        <section class="panel"><h2>Account details</h2>
+          <form id="acct-form"><div class="form">${fieldsHTML(accountFields(), a, !a.canEdit)}</div>
+          ${a.canEdit ? `<div class="actions" style="margin-top:14px"><button class="primary">Save changes</button>${S.me.isAdmin ? '<button type="button" class="danger" id="del-acct">Delete account</button>' : ''}</div>` : '<p class="hint">Only an admin or the account owner can edit these.</p>'}</form>
+        </section>
+      </div>
+    </div>`;
+  $('#new-lead').onclick = () => newLead(a.id);
+  $('#acct-form').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api('accounts/' + id, { method: 'PUT', body: formValues(e.target) }); toast('Saved'); rerender(); } catch (err) { toast(err.message, true); }
+  };
+  $('#del-acct')?.addEventListener('click', async () => {
+    if (!confirm(`Delete ${a.name}, its leads, notes, contacts, and files? This can’t be undone.`)) return;
+    try { await api('accounts/' + id, { method: 'DELETE' }); toast('Account deleted'); location.hash = '#/accounts'; } catch (err) { toast(err.message, true); }
+  });
+  $('#add-contact').onclick = () => openDialog({
+    title: 'Add person at ' + a.name, fields: contactFields, submit: 'Add',
+    onSave: async (v) => { await api('contacts', { method: 'POST', body: { ...v, account_id: a.id } }); toast('Added'); rerender(); },
+  });
+  wireIntro(a.contacts, { account: a.name, segment: a.segment });
+  app.querySelectorAll('[data-edit-contact]').forEach((b) => (b.onclick = () => {
+    const c = a.contacts.find((x) => String(x.id) === b.dataset.editContact);
+    openDialog({
+      title: 'Edit ' + c.name, fields: contactFields, vals: c,
+      extra: a.canEdit ? '<button type="button" class="danger" id="del-contact" style="justify-self:start">Remove this person</button>' : '',
+      onSave: async (v) => { await api('contacts/' + c.id, { method: 'PUT', body: v }); toast('Saved'); rerender(); },
+    });
+    $('#del-contact')?.addEventListener('click', async () => {
+      if (!confirm(`Remove ${c.name}?`)) return;
+      try { await api('contacts/' + c.id, { method: 'DELETE' }); $('#dlg').close(); rerender(); } catch (err) { toast(err.message, true); }
+    });
+  }));
+  wireFiles();
+}
+
+// ---------- Team ----------
+async function viewTeam() {
+  if (!S.me.isAdmin) { location.hash = '#/me'; return; }
+  S.users = await api('users');
+  app.innerHTML = `
+    <div class="pagehead"><div><h1>Team</h1><p class="muted">Who can sign in. Salespeople see only the leads you assign them.</p></div>
+      <div class="actions"><button class="quiet" id="branding">Branding</button><button class="quiet" id="tpl">Email templates</button><button class="primary" id="add-person">Add salesperson</button></div></div>
+    <section class="panel"><ul class="list">${S.users.map((u) => `<li>
+      <span class="avatar" style="margin:0;width:38px;height:38px;line-height:38px;font-size:13px">${esc(initials(u.name))}</span>
+      <div class="grow"><b>${esc(u.name)}</b> ${u.role === 'admin' ? '<span class="chip">Admin</span>' : '<span class="chip plain">Salesperson</span>'} ${u.active ? '' : '<span class="chip due">Access off</span>'}
+        <div class="small muted">${esc(u.email)}${u.title ? ' · ' + esc(u.title) : ''}${u.phone ? ' · ' + esc(u.phone) : ''}</div>
+        <div class="small muted">${u.open_leads} open lead${u.open_leads === 1 ? '' : 's'} · ${u.last_seen ? 'Last signed in ' + esc(fmtWhen(u.last_seen)) : 'Hasn’t signed in yet'}</div>
+        ${u.about ? `<div class="small prose" style="margin-top:4px">${esc(u.about)}</div>` : ''}</div>
+      <div class="actions"><button class="quiet" data-edit="${u.id}">Edit</button>
+      ${u.id !== S.me.id ? `<button class="quiet" data-toggle="${u.id}">${u.active ? 'Turn off access' : 'Turn on access'}</button>` : ''}</div></li>`).join('')}</ul></section>
+    <p class="muted small" style="margin-top:16px">To add someone, enter the email they’ll sign in with. They open this site, enter that email, and type the one-time code Cloudflare sends them.</p>`;
+  $('#tpl').onclick = () => emailTemplatesDialog().catch((err) => toast(err.message, true));
+  $('#branding').onclick = () => brandingDialog().catch((err) => toast(err.message, true));
+  $('#add-person').onclick = () => openDialog({
+    title: 'Add salesperson', fields: profileFields(true), vals: { role: 'sales', title: 'Sales partner' }, submit: 'Add',
+    onSave: async (v) => { await api('users', { method: 'POST', body: v }); toast(`${v.name} added`); rerender(); },
+  });
+  app.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => {
+    const u = S.users.find((x) => String(x.id) === b.dataset.edit);
+    openDialog({ title: 'Edit ' + u.name, fields: profileFields(true), vals: u,
+      onSave: async (v) => { await api('users/' + u.id, { method: 'PUT', body: v }); toast('Saved'); await refreshMe(); rerender(); } });
+  }));
+  app.querySelectorAll('[data-toggle]').forEach((b) => (b.onclick = async () => {
+    const u = S.users.find((x) => String(x.id) === b.dataset.toggle);
+    if (u.active && !confirm(`Turn off ${u.name}’s access? Their leads stay put; reassign them from each lead.`)) return;
+    try { await api('users/' + u.id, { method: 'PUT', body: { active: !u.active } }); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+}
+
+async function viewMe() {
+  const me = (await api('users')).find((u) => u.id === S.me.id) || S.me;
+  app.innerHTML = `
+    <div class="pagehead"><div><h1>My profile</h1><p class="muted">Signed in as ${esc(me.email)}. ${me.role === 'admin' ? 'You’re an admin.' : 'Admins see this on the Team page.'}</p></div></div>
+    <section class="panel" style="max-width:48rem"><form id="me-form"><div class="form">${fieldsHTML(profileFields(false), me)}</div>
+      <div class="actions" style="margin-top:14px"><button class="primary">Save profile</button></div></form></section>
+    <section class="panel" style="max-width:48rem" id="ol-panel"><h2>Outlook</h2><p class="muted" style="margin:0">Checking…</p></section>
+    ${S.me.isAdmin ? '' : `<section class="panel" style="max-width:48rem"><h2>Questions</h2><p class="muted" style="margin:0">Need a lead reassigned or access for someone else? Ask ${S.users.filter((u) => u.role === 'admin').map((u) => `<a href="mailto:${esc(u.email)}">${esc(u.name)}</a>`).join(' or ') || 'an admin'}.</p></section>`}`;
+  api('outlook').then((ol) => {
+    const el = $('#ol-panel'); if (!el) return;
+    el.innerHTML = `<h2>Outlook</h2>${ol.connected
+      ? `<p style="margin-top:0">Intro emails send from <b>${esc(ol.email)}</b>.</p>
+        ${ol.tracking ? '<p class="small muted">Reply tracking is on. The CRM checks for replies every 15 minutes, logs them on the lead, and stops follow-ups.</p>'
+          : '<p class="small" style="background:#F3EDD3;border-radius:10px;padding:8px 12px">Reconnect once to turn on reply tracking and same-thread follow-ups. Microsoft will ask you to allow reading mail. <a class="btn primary" style="margin-left:6px" href="/api/outlook/connect">Reconnect Outlook</a></p>'}
+        <div class="actions"><button class="quiet" id="ol-test">Send me a test email</button><button class="quiet" id="ol-off">Disconnect</button></div>
+        <h3 style="margin:18px 0 6px">Email delivery check</h3>
+        <div id="dns-check" class="small muted">Checking your domain's email settings…</div>
+        <h3 style="margin:18px 0 6px">Morning summary</h3>
+        <p class="hint" style="margin-top:0">Each morning at 6:30 (the CRM’s time zone), an email to yourself with replies, follow-ups going out, next steps due${S.me.isAdmin ? ', invoices to send, and payments due' : ''}.</p>
+        <div class="actions"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="dg-on" ${ol.digest ? 'checked' : ''}> Send it to me</label><button class="quiet" id="dg-now">Send today's now</button></div>
+        <h3 style="margin:18px 0 6px">Email signature</h3><p class="hint" style="margin-top:0">Outlook doesn't add its own signature to emails sent from the CRM, so this one is used instead. Paste the HTML from your signature file.</p>
+        <iframe id="sig-preview" sandbox title="Signature preview" style="width:100%;height:90px;border:1px solid var(--rule);border-radius:10px;background:#fff"></iframe>
+        <form id="sig-form" style="margin-top:8px"><textarea name="html" rows="5" style="font:12px/1.4 ui-monospace,monospace"></textarea><div class="actions" style="margin-top:8px"><button class="quiet">Save signature</button></div></form>`
+      : ol.configured
+        ? `<p class="muted" style="margin-top:0">Connect your Microsoft 365 mailbox to send intro emails straight from the CRM.</p><a class="btn primary" href="/api/outlook/connect">Connect Outlook</a>`
+        : `<p class="muted" style="margin:0">Sending from the CRM isn't set up yet. Until it is, the Intro email button opens an Outlook draft.</p>`}`;
+    if ($('#sig-form')) api('outlook/signature').then((r) => {
+      const ta = $('#sig-form textarea'); ta.value = r.html;
+      const show = () => { $('#sig-preview').srcdoc = ta.value || '<p style="font:13px Arial;color:#888">No signature yet.</p>'; };
+      show(); ta.oninput = show;
+      $('#sig-form').onsubmit = async (e) => { e.preventDefault(); try { await api('outlook/signature', { method: 'PUT', body: { html: ta.value } }); toast('Signature saved'); } catch (err) { toast(err.message, true); } };
+    });
+    $('#ol-test')?.addEventListener('click', async (e) => { e.target.disabled = true; try { const r = await api('outlook/test', { method: 'POST' }); toast('Test sent to ' + r.to); } catch (err) { toast(err.message, true); } e.target.disabled = false; });
+    if ($('#dns-check')) api('outlook/dns').then((d) => {
+      const row = (ok, name, why) => `<li style="display:block">${ok ? '<span class="chip ok">OK</span>' : '<span class="chip due">Missing</span>'} <b>${name}</b> <span class="muted">${why}</span></li>`;
+      $('#dns-check').innerHTML = `<ul class="list tight" style="margin:0">${row(d.spf.ok, 'SPF', 'says Microsoft 365 may send for ' + esc(d.domain))}${row(d.dkim.ok, 'DKIM', 'signs each email so it can\'t be faked')}${row(d.dmarc.ok, 'DMARC', 'tells inboxes what to do with fakes')}</ul>
+        <p class="hint" style="margin:6px 0 0">${d.spf.ok && d.dkim.ok && d.dmarc.ok ? 'All set. Since the domain is new, start with 10 to 20 intro emails a day and build up.' : 'Fix the missing ones before sending lots of intro emails, or more of them will land in spam.'}</p>`;
+    }).catch(() => { $('#dns-check').textContent = 'Couldn’t check right now.'; });
+    $('#dg-on')?.addEventListener('change', async (e) => { try { await api('outlook/digest', { method: 'PUT', body: { on: e.target.checked } }); toast(e.target.checked ? 'Morning summary on' : 'Morning summary off'); } catch (err) { toast(err.message, true); } });
+    $('#dg-now')?.addEventListener('click', async (e) => { e.target.disabled = true; try { const r = await api('outlook/digest', { method: 'POST' }); toast('Sent to ' + r.to); } catch (err) { toast(err.message, true); } e.target.disabled = false; });
+    $('#ol-off')?.addEventListener('click', async () => { await api('outlook', { method: 'DELETE' }); toast('Outlook disconnected'); rerender(); });
+  }).catch(() => {});
+  $('#me-form').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api('users/' + S.me.id, { method: 'PUT', body: formValues(e.target) }); toast('Profile saved'); await refreshMe(); }
+    catch (err) { toast(err.message, true); }
+  };
+}
+
+// ---------- start ----------
+// ---------- money ----------
+const invChip = (s) => `<span class="chip ${s === 'Paid' ? 'ok' : s === 'Past due' ? 'due' : s === 'Void' ? 'plain' : 'soon'}">${esc(s)}</span>`;
+const kChip = (s) => `<span class="chip ${s === 'Active' ? 'ok' : s === 'Signed' ? '' : 'plain'}">${esc(s)}</span>`;
+const kValue = (k) => (k.kind === 'Fractional' ? money(k.monthly) + '/mo' : money(k.amount));
+const sum = (a, f) => a.reduce((t, x) => t + (Number(f(x)) || 0), 0);
+const contractFields = (files = []) => [
+  { n: 'title', l: 'Contract name', req: true, full: true, ph: 'e.g. AI Opportunity Assessment' },
+  { n: 'kind', l: 'Type', t: 'select', o: S.contractKinds.map((k) => [k, k]) },
+  { n: 'status', l: 'Status', t: 'select', o: S.contractStatuses.map((k) => [k, k]) },
+  { n: 'amount', l: 'Total fee ($)', t: 'number', hint: 'For assessments and projects.' },
+  { n: 'monthly', l: 'Monthly fee ($)', t: 'number', hint: 'For Fractional.' },
+  { n: 'signed_date', l: 'Signed', t: 'date' },
+  { n: 'start_date', l: 'Starts', t: 'date' },
+  { n: 'end_date', l: 'Ends', t: 'date', hint: 'Leave blank if ongoing.' },
+  { n: 'bill_email', l: 'Send invoices to', t: 'email', ph: 'ap@client.com', hint: 'Used for the email draft.' },
+  { n: 'bill_to', l: 'Bill to', t: 'textarea', rows: 3, ph: 'Attn: name, title\nStreet\nCity, State ZIP', hint: 'Printed under the client name on invoices.' },
+  ...(files.length ? [{ n: 'file_id', l: 'Signed SOW or contract file', t: 'select', o: [['', 'None'], ...files.map((f) => [f.id, `${f.name} (${f.kind})`])] }] : []),
+  { n: 'notes', l: 'Notes', t: 'textarea', full: true, rows: 3 },
+];
+
+function newContract({ lead_id, account_id, title } = {}) {
+  openDialog({
+    title: 'Add a contract', fields: contractFields(), submit: 'Add contract',
+    vals: { title: title || '', kind: 'Project', status: 'Signed', signed_date: todayISO() },
+    extra: '<p class="hint" style="margin:0">If a salesperson owns this lead, they get full-cycle credit to start. You can change credit on the contract page.</p>',
+    onSave: async (v) => {
+      const k = await api('contracts', { method: 'POST', body: { ...v, lead_id, account_id } });
+      toast('Contract added'); location.hash = '#/contract/' + k.id;
+    },
+  });
+}
+
+function newInvoice(contract) {
+  const due = new Date(todayISO() + 'T12:00:00'); due.setDate(due.getDate() + 30);
+  const left = contract.kind === 'Fractional' ? contract.monthly : Math.max(0, (contract.amount || 0) - (contract.invoiced || 0));
+  openDialog({
+    title: 'Record an invoice', submit: 'Save invoice',
+    fields: [
+      { n: 'number', l: 'Invoice number', ph: 'Leave blank to number it for you' },
+      { n: 'amount', l: 'Amount ($)', t: 'number', req: true },
+      { n: 'issue_date', l: 'Sent', t: 'date', req: true },
+      { n: 'due_date', l: 'Due', t: 'date' },
+      { n: 'description', l: 'Line on the invoice', full: true, ph: 'e.g. Milestone 1: discovery and design' },
+      { n: 'notes', l: 'Private notes', t: 'textarea', full: true, rows: 2, hint: 'Not printed on the invoice.' },
+    ],
+    vals: { amount: left || '', issue_date: todayISO(), due_date: due.toISOString().slice(0, 10),
+      description: contract.kind === 'Fractional' ? `${contract.title}, ${new Date(todayISO() + 'T12:00:00').toLocaleString('en-US', { month: 'long', year: 'numeric' })}` : contract.title },
+    onSave: async (v) => { await api('invoices', { method: 'POST', body: { ...v, contract_id: contract.id } }); toast('Invoice saved'); rerender(); },
+  });
+}
+
+const msChip = (s) => `<span class="chip ${s === 'Invoiced' ? 'ok' : s === 'Ready to bill' ? 'due' : 'plain'}">${esc(s)}</span>`;
+const msFields = () => [
+  { n: 'title', l: 'Milestone', req: true, full: true, ph: 'e.g. Pilot launch' },
+  { n: 'due_date', l: 'Bill on', t: 'date' },
+  { n: 'amount', l: 'Amount ($)', t: 'number', req: true },
+];
+
+function invoiceMilestone(ms) {
+  const due = new Date(todayISO() + 'T12:00:00'); due.setDate(due.getDate() + 30);
+  openDialog({
+    title: `Invoice "${ms.title}"`, submit: 'Save invoice',
+    fields: [
+      { n: 'number', l: 'Invoice number', ph: 'Leave blank to number it for you' },
+      { n: 'amount', l: 'Amount ($)', t: 'number', req: true },
+      { n: 'issue_date', l: 'Sent', t: 'date', req: true },
+      { n: 'due_date', l: 'Due', t: 'date' },
+      { n: 'description', l: 'Line on the invoice', full: true },
+      { n: 'notes', l: 'Private notes', t: 'textarea', full: true, rows: 2, hint: 'Not printed on the invoice.' },
+    ],
+    vals: { amount: ms.amount, issue_date: todayISO(), due_date: due.toISOString().slice(0, 10), description: ms.title },
+    onSave: async (v) => { await api(`milestones/${ms.id}/invoice`, { method: 'POST', body: v }); toast('Invoice saved'); rerender(); },
+  });
+}
+
+function milestoneRows(list, { showContract = false } = {}) {
+  return `<table class="rows"><thead><tr><th>Milestone</th><th>Bill on</th><th>Amount</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>
+    ${list.map((m) => `<tr><td>${showContract ? `<a href="#/contract/${m.contract_id}">${esc(m.account)}</a><div class="small muted">${esc(m.title)}</div>` : `<b>${esc(m.title)}</b>`}</td>
+      <td data-l="Bill on" class="nowrap">${m.due_date ? esc(fmtDate(m.due_date)) : '<span class="muted">Not set</span>'}</td>
+      <td data-l="Amount">${money(m.amount)}</td>
+      <td>${msChip(m.status)}${m.status === 'Invoiced' ? ` <span class="small muted">${esc(m.invoice_number || '')}</span>` : ''}</td>
+      <td class="nowrap">${m.status === 'Invoiced' ? '' : `<button class="quiet" data-ms-inv="${m.id}">Invoice it</button> `}${showContract ? '' : `<button class="link" data-ms-edit="${m.id}">Edit</button> <button class="link" data-ms-del="${m.id}">Remove</button>`}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+function wireMilestones(list) {
+  const find = (id) => list.find((m) => String(m.id) === id);
+  app.querySelectorAll('[data-ms-inv]').forEach((b) => (b.onclick = () => invoiceMilestone(find(b.dataset.msInv))));
+  app.querySelectorAll('[data-ms-edit]').forEach((b) => (b.onclick = () => {
+    const m = find(b.dataset.msEdit);
+    openDialog({ title: 'Edit milestone', fields: msFields(), vals: m, submit: 'Save',
+      onSave: async (v) => { await api('milestones/' + m.id, { method: 'PUT', body: v }); toast('Saved'); rerender(); } });
+  }));
+  app.querySelectorAll('[data-ms-del]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('Remove this milestone? Any invoice already recorded for it stays.')) return;
+    try { await api('milestones/' + b.dataset.msDel, { method: 'DELETE' }); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+}
+
+// ---------- invoice PDF (built in the browser with pdf-lib; fonts in /brand, colors and logo from Team > Branding) ----------
+let pdfKit;
+function loadScript(src) {
+  return new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error('Couldn’t load ' + src)); document.head.append(el); });
+}
+async function pdfTools() {
+  if (pdfKit) return pdfKit;
+  if (!window.PDFLib) await loadScript('/vendor/pdf-lib.min.js');
+  if (!window.fontkit) await loadScript('/vendor/fontkit.umd.min.js');
+  const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error('Couldn’t load ' + u); return r.arrayBuffer(); };
+  const [serif, sans, sansBold] = await Promise.all(['/brand/YoungSerif-Regular.ttf', '/brand/Figtree-Regular.ttf', '/brand/Figtree-SemiBold.ttf'].map(get));
+  pdfKit = { serif, sans, sansBold };
+  return pdfKit;
+}
+const longDate = (iso) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '');
+const usd = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+async function invoicePdf({ invoice: inv, contract: k, settings: st }) {
+  const kit = await pdfTools();
+  const { PDFDocument, rgb, degrees } = window.PDFLib;
+  const doc = await PDFDocument.create();
+  doc.registerFontkit(window.fontkit);
+  const serif = await doc.embedFont(kit.serif, { subset: true });
+  const sans = await doc.embedFont(kit.sans, { subset: true });
+  const bold = await doc.embedFont(kit.sansBold, { subset: true });
+  // The logo is optional (Team > Branding). Without one, the invoice shows just the business name.
+  let logo = null;
+  if (st.logo_version) {
+    const r = await fetch('/api/brand/logo?v=' + st.logo_version).catch(() => null);
+    if (r?.ok) { const type = r.headers.get('content-type') || ''; const bytes = await r.arrayBuffer(); logo = await (type.includes('png') ? doc.embedPng(bytes) : doc.embedJpg(bytes)); }
+  }
+  doc.setTitle(`Invoice ${inv.number}`); doc.setAuthor(st.business_name); doc.setCreator(S.brand.app);
+  const hex = (h) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
+  // A light tint of the main color, for the line-item band.
+  const tint = (h, t) => rgb(...[1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) * t + 255 * (1 - t)) / 255));
+  const C = { ink: hex('#1A202C'), marsh: hex(st.brand_color), muted: hex('#5A6472'), rule: hex('#DDE2E8'), pickle: hex(st.accent_color), brine: tint(st.brand_color, 0.16), salt: hex('#F6F7F9') };
+  const page = doc.addPage([612, 792]);
+  const L = 54, R = 558;
+  const text = (t, x, y, { f = sans, size = 10, color = C.ink, align = 'left' } = {}) => {
+    t = String(t ?? '');
+    const w = f.widthOfTextAtSize(t, size);
+    page.drawText(t, { x: align === 'right' ? x - w : align === 'center' ? x - w / 2 : x, y, size, font: f, color });
+  };
+  const wrap = (t, f, size, max) => {
+    const out = [];
+    for (const para of String(t || '').split(/\r?\n/)) {
+      let line = '';
+      for (const word of para.split(/\s+/)) {
+        const tryLine = line ? line + ' ' + word : word;
+        if (f.widthOfTextAtSize(tryLine, size) > max && line) { out.push(line); line = word; } else line = tryLine;
+      }
+      out.push(line);
+    }
+    return out;
+  };
+  // Header: mark, name, and the word Invoice.
+  page.drawRectangle({ x: 0, y: 780, width: 612, height: 12, color: C.marsh });
+  const lg = logo ? logo.scaleToFit(40, 40) : { width: 0, height: 0 };
+  if (logo) page.drawImage(logo, { x: L, y: 694 + (40 - lg.height) / 2, width: lg.width, height: lg.height });
+  text(st.business_name, logo ? L + lg.width + 10 : L, 708, { f: serif, size: 20, color: C.marsh });
+  text('INVOICE', R, 712, { f: serif, size: 26, color: C.marsh, align: 'right' });
+  text(inv.number, R, 696, { f: bold, size: 11, color: C.muted, align: 'right' });
+  page.drawRectangle({ x: L, y: 676, width: R - L, height: 2, color: C.pickle });
+
+  // From and invoice facts.
+  let y = 650;
+  text('FROM', L, y, { f: bold, size: 8, color: C.muted });
+  const from = [st.business_name, ...String(st.address || '').split(/\r?\n/).filter(Boolean), st.business_email, st.business_website].filter(Boolean);
+  from.forEach((t, i) => text(t, L, y - 15 - i * 14, { f: i ? sans : bold, size: 10 }));
+  const facts = [['Date issued', longDate(inv.issue_date)], ['Payment due', longDate(inv.due_date) || 'On receipt']];
+  facts.forEach(([a, b], i) => { text(a, 400, y - i * 16, { size: 9, color: C.muted }); text(b, R, y - i * 16, { f: bold, size: 10, align: 'right' }); });
+  // Amount due box.
+  page.drawRectangle({ x: 390, y: y - 92, width: R - 390, height: 54, color: C.salt, borderColor: C.rule, borderWidth: 1 });
+  text('Amount due', 400, y - 54, { size: 9, color: C.muted });
+  text(usd(inv.void ? 0 : inv.balance), R - 10, y - 82, { f: serif, size: 20, color: C.marsh, align: 'right' });
+
+  // Bill to.
+  y = Math.min(y - 15 - from.length * 14, y - 92) - 28;
+  text('BILL TO', L, y, { f: bold, size: 8, color: C.muted });
+  const billTo = [inv.account, ...String(k.bill_to || '').split(/\r?\n/).filter(Boolean), ...(k.bill_email ? [k.bill_email] : [])];
+  billTo.forEach((t, i) => text(t, L, y - 15 - i * 14, { f: i ? sans : bold, size: 10 }));
+  y -= 15 + billTo.length * 14 + 26;
+
+  // Line items.
+  page.drawRectangle({ x: L, y: y - 6, width: R - L, height: 22, color: C.brine });
+  text('Description', L + 10, y, { f: bold, size: 9, color: C.marsh });
+  text('Amount', R - 10, y, { f: bold, size: 9, color: C.marsh, align: 'right' });
+  y -= 26;
+  const desc = wrap(inv.description || k.title, sans, 10.5, 360);
+  desc.forEach((t, i) => text(t, L + 10, y - i * 14, { size: 10.5 }));
+  text(usd(inv.amount), R - 10, y, { size: 10.5, align: 'right' });
+  const sub = inv.description && inv.description !== k.title ? k.title : '';
+  if (sub) text(sub, L + 10, y - desc.length * 14, { size: 9, color: C.muted });
+  y -= desc.length * 14 + (sub ? 14 : 0) + 12;
+  page.drawLine({ start: { x: L, y }, end: { x: R, y }, thickness: 1, color: C.rule });
+
+  // Totals.
+  y -= 20;
+  const tot = [['Total', usd(inv.amount)]];
+  if (inv.paid > 0) tot.push(['Paid', '-' + usd(inv.paid)]);
+  tot.forEach(([a, b], i) => { text(a, 420, y - i * 16, { size: 10, color: C.muted }); text(b, R - 10, y - i * 16, { size: 10, align: 'right' }); });
+  y -= tot.length * 16 + 6;
+  page.drawLine({ start: { x: 410, y: y + 10 }, end: { x: R, y: y + 10 }, thickness: 1, color: C.rule });
+  text('Balance due', 420, y - 6, { f: bold, size: 11 });
+  text(usd(inv.void ? 0 : inv.balance), R - 10, y - 6, { f: bold, size: 11, color: C.marsh, align: 'right' });
+
+  // How to pay.
+  y -= 50;
+  text('HOW TO PAY', L, y, { f: bold, size: 8, color: C.muted });
+  const pay = wrap(st.payment_instructions, sans, 10, R - L);
+  pay.forEach((t, i) => text(t, L, y - 15 - i * 14, { size: 10 }));
+  y -= 15 + pay.length * 14 + 6;
+  text(`Please include ${inv.number} with your payment.${st.business_email ? ` Questions? Email ${st.business_email}.` : ''}`, L, y, { size: 9, color: C.muted });
+
+  // Footer.
+  page.drawLine({ start: { x: L, y: 70 }, end: { x: R, y: 70 }, thickness: 1, color: C.rule });
+  if (st.invoice_footer) text(st.invoice_footer, 306, 52, { f: serif, size: 11, color: C.marsh, align: 'center' });
+  text([st.business_name, st.business_website].filter(Boolean).join(' · '), 306, 36, { size: 8, color: C.muted, align: 'center' });
+
+  // Stamps.
+  const stamp = inv.void ? 'VOID' : inv.status === 'Paid' ? 'PAID' : '';
+  if (stamp) page.drawText(stamp, { x: 190, y: 330, size: 110, font: bold, color: inv.void ? C.pickle : C.marsh, opacity: 0.12, rotate: degrees(24) });
+  return doc.save();
+}
+
+const invoiceFileName = (d) => `${d.settings.business_name}-Invoice-${d.invoice.number}-${d.invoice.account}`.replace(/[^\w.-]+/g, '-').replace(/-+/g, '-') + '.pdf';
+async function buildInvoice(id, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const d = await api(`invoices/${id}/pdf`);
+    const bytes = await invoicePdf(d);
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    const a = document.createElement('a'); a.href = url; a.download = invoiceFileName(d); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return d;
+  } finally { if (btn) btn.disabled = false; }
+}
+async function downloadInvoice(id, btn) {
+  try { await buildInvoice(id, btn); toast('Invoice PDF downloaded'); } catch (err) { toast(err.message, true); }
+}
+async function emailInvoice(id, btn) {
+  try {
+    const d = await buildInvoice(id, btn);
+    const i = d.invoice;
+    const subject = `Invoice ${i.number} from ${d.settings.business_name}`;
+    const body = `Hello,\n\nAttached is invoice ${i.number} for ${usd(i.balance || i.amount)}${i.description ? ` for ${i.description}` : ''}. ` +
+      `It's due ${i.due_date ? longDate(i.due_date) : 'on receipt'}.\n\nPlease let me know if you have any questions.\n\nThank you,\n${[S.me.name, S.me.title ? `${S.me.title}, ${d.settings.business_name}` : d.settings.business_name, S.me.email].join('\n')}`;
+    location.href = `mailto:${encodeURIComponent(d.contract.bill_email || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    toast(d.contract.bill_email ? 'PDF downloaded. Attach it to the email draft.' : 'PDF downloaded. Add a "Send invoices to" email on the contract to fill in the address next time.');
+  } catch (err) { toast(err.message, true); }
+}
+
+function invoiceSettings() {
+  return api('settings').then((st) => openDialog({
+    title: 'Invoice settings', submit: 'Save settings', vals: st,
+    fields: [
+      { n: 'business_name', l: 'Business name', full: true },
+      { n: 'business_email', l: 'Billing email', t: 'email', hint: 'Printed on invoices for questions.' },
+      { n: 'business_website', l: 'Website', ph: 'example.com' },
+      { n: 'address', l: 'Mailing address', t: 'textarea', rows: 3, full: true, hint: 'Printed under your name. Leave blank to skip it.' },
+      { n: 'payment_instructions', l: 'How to pay', t: 'textarea', rows: 4, full: true, hint: 'For example, who checks are payable to and where to mail them, or how to request ACH details.' },
+      { n: 'invoice_footer', l: 'Footer line', full: true },
+    ],
+    extra: '<p class="hint" style="margin:0">Every invoice PDF uses these. The logo and colors are under Team > Branding.</p>',
+    onSave: async (v) => { await api('settings', { method: 'PUT', body: v }); toast('Invoice settings saved'); },
+  }));
+}
+
+// ---------- payment calendar ----------
+const EV_LABEL = { due: 'Client payment due', bill: 'Invoice to send', commission: 'Commission to pay' };
+const evHref = (e) => (e.contract_id ? '#/contract/' + e.contract_id : '#/money');
+const isoOf = (d) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+
+async function viewCalendar() {
+  if (!S.me.isAdmin) { location.hash = '#/money'; return; }
+  const ym = sessionStorage.getItem('cal') || todayISO().slice(0, 7);
+  const first = new Date(ym + '-01T12:00:00');
+  const gridStart = new Date(first); gridStart.setDate(1 - first.getDay());
+  const gridEnd = new Date(gridStart); gridEnd.setDate(gridStart.getDate() + 41);
+  const soonEnd = addDays(45);
+  const from = [isoOf(gridStart), todayISO()].sort()[0];
+  const to = [isoOf(gridEnd), soonEnd].sort()[1];
+  const cal = await api(`calendar?from=${from}&to=${to}`);
+  const byDay = {};
+  for (const e of cal.events) (byDay[e.date] ||= []).push(e);
+  const upcoming = cal.events.filter((e) => e.date >= cal.today && e.date <= soonEnd);
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(gridStart); d.setDate(gridStart.getDate() + i);
+    const iso = isoOf(d);
+    cells.push(`<div class="${iso.slice(0, 7) !== ym ? 'out' : ''} ${iso === cal.today ? 'today' : ''}"><div class="dn">${d.getDate()}</div>
+      ${(byDay[iso] || []).map((e) => `<a class="ev ${e.type} ${e.late ? 'late' : ''}" href="${evHref(e)}" title="${esc(EV_LABEL[e.type] + ': ' + e.title + ' ' + money(e.amount))}">${money(e.amount)} ${esc(e.title)}</a>`).join('')}</div>`);
+  }
+  const mName = first.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  const shift = (n) => { const d = new Date(first); d.setMonth(d.getMonth() + n); return isoOf(d).slice(0, 7); };
+  const sumType = (t) => sum(upcoming.filter((e) => e.type === t), (e) => e.amount);
+  const lateN = upcoming.filter((e) => e.late).length;
+  app.innerHTML = `
+    <div class="pagehead"><div><h1>Payment calendar</h1><p class="muted">Invoices to send, payments coming in, retainers to bill, and commissions to pay out.</p></div>
+      <div class="actions"><button class="quiet" id="ics">Add to my calendar (.ics)</button></div></div>
+    <div class="stats">
+      <div class="stat"><b>${money(sumType('due')) || '$0'}</b><span>Client payments due, next 45 days</span></div>
+      <div class="stat"><b>${money(sumType('bill')) || '$0'}</b><span>To invoice, next 45 days</span></div>
+      <div class="stat"><b>${money(sumType('commission')) || '$0'}</b><span>Commissions to pay out</span></div>
+      <div class="stat"><b style="${lateN ? 'color:var(--danger)' : ''}">${lateN}</b><span>Late items</span></div>
+    </div>
+    <section class="panel"><h2>Next 45 days</h2>
+      ${upcoming.length ? `<ul class="list">${upcoming.map((e) => `<li><div class="grow"><a class="title" href="${evHref(e)}">${esc(e.title)}</a>
+        <div class="small muted">${esc(EV_LABEL[e.type])}${e.late ? ` · <b style="color:var(--danger)">late${e.due ? ', was due ' + esc(fmtDate(e.due)) : ''}</b>` : ''}</div></div>
+        <b>${money(e.amount)}</b><span class="small muted nowrap">${e.date === cal.today ? 'Today' : esc(fmtDate(e.date))}</span></li>`).join('')}</ul>`
+        : '<div class="empty">Nothing due in the next 45 days. Add billing milestones on contracts and they show up here.</div>'}
+    </section>
+    <section class="panel cal-wrap">
+      <div class="pagehead" style="margin:0 0 12px"><h2 style="margin:0">${esc(mName)}</h2>
+        <div class="actions"><button class="quiet" data-m="${shift(-1)}">Previous</button><button class="quiet" data-m="${todayISO().slice(0, 7)}">This month</button><button class="quiet" data-m="${shift(1)}">Next</button></div></div>
+      <div class="cal">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<div class="dow">${d}</div>`).join('')}${cells.join('')}</div>
+      <div class="legend"><span><span class="ev due">&nbsp;</span> Client payment due</span><span><span class="ev bill">&nbsp;</span> Invoice to send</span><span><span class="ev commission">&nbsp;</span> Commission to pay</span><span><span class="ev late">&nbsp;</span> Late</span></div>
+    </section>`;
+  app.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => { sessionStorage.setItem('cal', b.dataset.m); rerender(); }));
+  $('#ics').onclick = async () => {
+    try {
+      const c = await api(`calendar?from=${todayISO()}&to=${addDays(180)}`);
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+      const escI = (t) => String(t).replace(/[\;,]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
+      const next = (iso) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${S.brand.company}//${S.brand.app}//EN`, 'CALSCALE:GREGORIAN',
+        ...c.events.flatMap((e, i) => ['BEGIN:VEVENT', `UID:crm-${e.type}-${e.invoice_id || e.milestone_id || e.contract_id || e.user_id}-${e.date}-${i}@${location.hostname}`, `DTSTAMP:${stamp}`,
+          `DTSTART;VALUE=DATE:${e.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${next(e.date)}`,
+          `SUMMARY:${escI(`${EV_LABEL[e.type]}: ${e.title} (${money(e.amount)})`)}`, `URL:${location.origin}/${evHref(e)}`, 'END:VEVENT']),
+        'END:VCALENDAR'];
+      const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+      const a = document.createElement('a'); a.href = url; a.download = `payments-${todayISO()}.ics`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      toast(`${c.events.length} dates saved. Open the file to add them to Outlook.`);
+    } catch (err) { toast(err.message, true); }
+  };
+}
+
+function logPayment(inv) {
+  openDialog({
+    title: `Log a payment on ${inv.number}`, submit: 'Save payment',
+    fields: [
+      { n: 'amount', l: 'Amount received ($)', t: 'number', req: true },
+      { n: 'paid_date', l: 'Received', t: 'date', req: true },
+      { n: 'method', l: 'How', t: 'select', o: [['', 'Pick one'], ...['ACH', 'Check', 'Card', 'Wire', 'Other'].map((x) => [x, x])] },
+      { n: 'notes', l: 'Notes', t: 'textarea', full: true, rows: 2 },
+    ],
+    vals: { amount: inv.balance ?? inv.amount, paid_date: todayISO() },
+    extra: '<p class="hint" style="margin:0">Commissions for anyone with credit on this contract are figured when you save.</p>',
+    onSave: async (v) => { await api('payments', { method: 'POST', body: { ...v, invoice_id: inv.id } }); toast('Payment saved'); rerender(); },
+  });
+}
+
+function invoiceRows(invs, { showContract = false } = {}) {
+  if (!invs.length) return '<div class="empty">No invoices yet.</div>';
+  return `<table class="rows"><thead><tr><th>Invoice</th>${showContract ? '<th>Client</th>' : ''}<th>Sent</th><th>Due</th><th>Amount</th><th>Paid</th><th>Status</th><th></th></tr></thead><tbody>
+    ${invs.map((i) => `<tr><td><b>${esc(i.number)}</b>${i.description || i.notes ? `<div class="small muted">${esc(i.description || i.notes)}</div>` : ''}</td>
+      ${showContract ? `<td data-l="Client"><a href="#/contract/${i.contract_id}">${esc(i.account)}</a><div class="small muted">${esc(i.contract)}</div></td>` : ''}
+      <td data-l="Sent">${esc(fmtDate(i.issue_date))}</td><td data-l="Due">${esc(fmtDate(i.due_date))}</td>
+      <td data-l="Amount">${money(i.amount)}</td><td data-l="Paid">${money(i.paid)}</td><td>${invChip(i.status)}</td>
+      <td class="nowrap">${i.void ? '' : `<button class="link" data-pdf="${i.id}">PDF</button> <button class="link" data-mail="${i.id}">Email</button> `}${i.balance > 0 ? `<button class="quiet" data-pay="${i.id}">Log payment</button>` : ''}
+        ${!i.paid && !showContract ? `<button class="link" data-void="${i.id}" data-isvoid="${i.void}">${i.void ? 'Restore' : 'Void'}</button> <button class="link" data-del-inv="${i.id}">Delete</button>` : ''}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+function wireInvoices(invs) {
+  app.querySelectorAll('[data-pdf]').forEach((b) => (b.onclick = () => downloadInvoice(b.dataset.pdf, b)));
+  app.querySelectorAll('[data-mail]').forEach((b) => (b.onclick = () => emailInvoice(b.dataset.mail, b)));
+  app.querySelectorAll('[data-pay]').forEach((b) => (b.onclick = () => logPayment(invs.find((i) => i.id === Number(b.dataset.pay)))));
+  app.querySelectorAll('[data-void]').forEach((b) => (b.onclick = async () => {
+    try { await api('invoices/' + b.dataset.void, { method: 'PUT', body: { void: b.dataset.isvoid !== '1' } }); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+  app.querySelectorAll('[data-del-inv]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('Delete this invoice record?')) return;
+    try { await api('invoices/' + b.dataset.delInv, { method: 'DELETE' }); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+}
+
+function commissionRows(cs, { admin = false, showName = true } = {}) {
+  if (!cs.length) return '<div class="empty">No commissions yet. They show up when a client pays on a contract with sales credit.</div>';
+  return `<table class="rows"><thead><tr>${admin ? '<th><span class="sr">Pick</span></th>' : ''}${showName ? '<th>Person</th>' : ''}<th>For</th><th>Earned</th><th>Figured on</th><th>Amount</th><th>Paid out</th></tr></thead><tbody>
+    ${cs.map((c) => `<tr>${admin ? `<td>${c.paid_date ? '' : `<input type="checkbox" data-pick="${c.id}" aria-label="Pick">`}</td>` : ''}
+      ${showName ? `<td><b>${esc(c.name)}</b></td>` : ''}
+      <td data-l="For">${c.contract_id ? `${admin ? `<a href="#/contract/${c.contract_id}">` : ''}${esc(c.account || '')}${admin ? '</a>' : ''} <span class="small muted">${esc(c.contract || '')}</span>` : ''}
+        <div class="small muted">${esc(c.kind === 'Commission' ? `${c.credit_role || 'Credit'} · ${c.rate}%` : c.kind)}${c.note ? ' · ' + esc(c.note) : ''}</div></td>
+      <td data-l="Earned">${esc(fmtDate(c.earned_date))}</td><td data-l="Figured on">${money(c.base)}</td><td data-l="Amount"><b>${money(c.amount)}</b></td>
+      <td data-l="Paid out">${c.paid_date ? `${esc(fmtDate(c.paid_date))}${admin ? ` <button class="link" data-unpay="${c.id}">Undo</button>` : ''}` : '<span class="chip soon">Owed</span>'}
+        ${admin && !c.payment_id && !c.paid_date ? ` <button class="link" data-del-bonus="${c.id}">Remove</button>` : ''}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+function wireCommissions() {
+  const picks = () => [...app.querySelectorAll('[data-pick]:checked')].map((x) => Number(x.dataset.pick));
+  $('#pay-picked')?.addEventListener('click', async () => {
+    const ids = picks();
+    if (!ids.length) return toast('Tick the commissions you paid first.', true);
+    try { await api('commissions', { method: 'PUT', body: { ids, paid_date: todayISO() } }); toast(`Marked ${ids.length} paid`); rerender(); } catch (err) { toast(err.message, true); }
+  });
+  app.querySelectorAll('[data-unpay]').forEach((b) => (b.onclick = async () => {
+    try { await api('commissions/' + b.dataset.unpay, { method: 'PUT', body: { paid_date: null } }); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+  app.querySelectorAll('[data-del-bonus]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('Remove this entry?')) return;
+    try { await api('commissions/' + b.dataset.delBonus, { method: 'DELETE' }); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+}
+
+async function viewMoney() {
+  if (!S.me.isAdmin) return viewMyCommissions();
+  const year = Number(sessionStorage.getItem('my') || new Date().getFullYear());
+  const [m, f] = await Promise.all([api('money'), api('finance?year=' + year)]);
+  const owedBy = {};
+  for (const c of m.commissions) if (!c.paid_date) owedBy[c.name] = (owedBy[c.name] || 0) + c.amount;
+  const openInv = m.invoices.filter((i) => i.balance > 0);
+  const collected = sum(f.months, (x) => x.collected);
+  const years = [...new Set([new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1, year])].sort();
+  app.innerHTML = `
+    <div class="pagehead"><div><h1>Money</h1><p class="muted">Contracts, invoices, payments, and sales commissions. The budget dashboard reads these totals.</p></div>
+      <div class="actions"><select id="year" aria-label="Year" style="width:auto">${years.map((y) => `<option ${y === year ? 'selected' : ''}>${y}</option>`).join('')}</select>
+      <a class="quiet btn" href="#/calendar">Calendar</a><button class="quiet" id="inv-settings">Invoice settings</button>
+      <button class="primary" id="new-contract">Add contract</button></div></div>
+    <div class="stats">
+      <div class="stat"><b>${money(collected) || '$0'}</b><span>Collected in ${year}</span></div>
+      <div class="stat"><b style="${f.forecast.pastDue ? 'color:var(--danger)' : ''}">${money(f.forecast.openInvoices) || '$0'}</b><span>Invoiced, not paid${f.forecast.pastDue ? ` (${money(f.forecast.pastDue)} past due)` : ''}</span></div>
+      <div class="stat"><b>${money(f.forecast.unbilledProjects) || '$0'}</b><span>Signed, not yet invoiced</span></div>
+      <div class="stat"><b>${money(f.commissionsOwed) || '$0'}</b><span>Commissions owed</span></div>
+    </div>
+    <section class="panel"><h2>Contracts</h2>
+      ${m.contracts.length ? `<table class="rows"><thead><tr><th>Contract</th><th>Type</th><th>Value</th><th>Invoiced</th><th>Collected</th><th>Status</th></tr></thead><tbody>
+        ${m.contracts.map((k) => `<tr><td><a href="#/contract/${k.id}">${esc(k.account)}</a><div class="small muted">${esc(k.title)}${k.signed_date ? ' · signed ' + esc(fmtDate(k.signed_date)) : ''}</div></td>
+          <td data-l="Type">${esc(k.kind)}</td><td data-l="Value">${kValue(k)}</td><td data-l="Invoiced">${money(k.invoiced)}</td><td data-l="Collected">${money(k.collected)}</td><td>${kChip(k.status)}</td></tr>`).join('')}
+        </tbody></table>` : '<div class="empty">No contracts yet. When a lead is won, open it and add the contract, or use Add contract above.</div>'}
+    </section>
+    ${m.milestones.length ? `<section class="panel"><h2>Milestones to bill</h2><p class="muted small" style="margin-top:0">Late, undated, or due in the next two months.</p>${milestoneRows(m.milestones, { showContract: true })}</section>` : ''}
+    <section class="panel"><h2>Open invoices</h2>${openInv.length ? invoiceRows(openInv, { showContract: true }) : '<div class="empty">Nothing outstanding.</div>'}</section>
+    <section class="panel"><h2>Commissions</h2>
+      ${Object.keys(owedBy).length ? `<p style="margin-top:0">Owed now: ${Object.entries(owedBy).map(([n, v]) => `<b>${esc(n)}</b> ${money(v)}`).join(' · ')}</p>` : ''}
+      ${m.tierChecks.map((t) => `<div class="note-box">${esc(t.name)} collected ${money(t.base)} in full-cycle project fees in ${esc(t.quarter)}. Above ${money(m.tierThreshold)}, the full-cycle rate goes up ${m.tierExtra} points, so they're owed ${money(t.extra)} more.
+        ${t.recorded >= t.extra ? '<b>Already added.</b>' : `<button class="quiet" data-tier='${esc(JSON.stringify({ user_id: t.user_id, amount: t.extra - t.recorded, earned_date: t.end, note: `+${m.tierExtra} points on full-cycle project fees above ${money(m.tierThreshold)}, ${t.quarter}` }))}'>Add ${money(t.extra - t.recorded)} bonus</button>`}</div>`).join('')}
+      ${commissionRows(m.commissions, { admin: true })}
+      <div class="actions" style="margin-top:12px">${m.commissions.some((c) => !c.paid_date) ? '<button class="primary" id="pay-picked">Mark ticked as paid today</button>' : ''}<button class="quiet" id="add-bonus">Add a bonus or adjustment</button></div>
+    </section>
+    <section class="panel"><h2>${year} by month</h2>
+      <div class="scroll-x"><table class="rows months"><thead><tr><th>Month</th><th>Retainers</th><th>Projects</th><th>Collected</th><th>Invoiced</th><th>Commissions earned</th><th>Commissions paid</th><th>Milestones to bill</th></tr></thead><tbody>
+        ${f.months.filter((x) => x.collected || x.invoiced || x.commissionsEarned || x.commissionsPaid || x.forecastProjects).map((x) => `<tr><td>${new Date(year, x.month - 1, 1).toLocaleString('en-US', { month: 'short' })}</td><td data-l="Retainers">${x.retainers ? money(x.retainers) : '–'}</td><td data-l="Projects">${x.projects ? money(x.projects) : '–'}</td>
+          <td data-l="Collected"><b>${x.collected ? money(x.collected) : '–'}</b></td><td data-l="Invoiced">${x.invoiced ? money(x.invoiced) : '–'}</td><td data-l="Commissions earned">${x.commissionsEarned ? money(x.commissionsEarned) : '–'}</td><td data-l="Commissions paid">${x.commissionsPaid ? money(x.commissionsPaid) : '–'}</td><td data-l="Milestones to bill">${x.forecastProjects ? money(x.forecastProjects) : '–'}</td></tr>`).join('')}
+      </tbody></table></div>
+      ${f.months.some((x) => x.collected || x.invoiced || x.commissionsEarned || x.commissionsPaid || x.forecastProjects) ? '' : `<div class="empty">Nothing invoiced or collected in ${year} yet.</div>`}
+      <p class="hint">Months with no activity are left out. Pipeline: ${money(f.forecast.pipelineTotal) || '$0'} in open lead values, ${money(f.forecast.pipelineWeighted) || '$0'} weighted by stage.</p>
+    </section>
+    <section class="panel"><h2>Recent payments</h2>
+      ${m.payments.length ? `<ul class="list">${m.payments.slice(0, 15).map((p) => `<li><div class="grow"><b>${money(p.amount)}</b> from ${esc(p.account)} <span class="small muted">${esc(p.invoice)} · ${esc(p.method || '')}</span></div><span class="small muted">${esc(fmtDate(p.paid_date))}</span></li>`).join('')}</ul>` : '<div class="empty">No payments logged yet.</div>'}
+    </section>`;
+  $('#year').onchange = (e) => { sessionStorage.setItem('my', e.target.value); rerender(); };
+  $('#inv-settings').onclick = () => invoiceSettings().catch((err) => toast(err.message, true));
+  $('#new-contract').onclick = async () => {
+    const accounts = await api('accounts');
+    openDialog({
+      title: 'Add a contract', submit: 'Add contract',
+      fields: [{ n: 'account_id', l: 'Account', t: 'select', req: true, o: [['', 'Pick an account'], ...accounts.map((a) => [a.id, a.name])] }, ...contractFields()],
+      vals: { kind: 'Project', status: 'Signed', signed_date: todayISO() },
+      onSave: async (v) => { const k = await api('contracts', { method: 'POST', body: v }); toast('Contract added'); location.hash = '#/contract/' + k.id; },
+    });
+  };
+  app.querySelectorAll('[data-tier]').forEach((b) => (b.onclick = async () => {
+    try { await api('commissions', { method: 'POST', body: { ...JSON.parse(b.dataset.tier), kind: 'Bonus' } }); toast('Bonus added'); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+  $('#add-bonus').onclick = () => openDialog({
+    title: 'Add a bonus or adjustment', submit: 'Add',
+    fields: [
+      { n: 'user_id', l: 'Person', t: 'select', req: true, o: [['', 'Pick one'], ...m.users.filter((u) => u.active).map((u) => [u.id, u.name])] },
+      { n: 'kind', l: 'Type', t: 'select', o: [['Bonus', 'Bonus'], ['Adjustment', 'Adjustment or clawback']] },
+      { n: 'amount', l: 'Amount ($)', hint: 'Use a minus sign for a clawback.' },
+      { n: 'earned_date', l: 'Date', t: 'date' },
+      { n: 'note', l: 'Note', full: true },
+    ],
+    vals: { earned_date: todayISO(), kind: 'Bonus' },
+    onSave: async (v) => { await api('commissions', { method: 'POST', body: v }); toast('Added'); rerender(); },
+  });
+  wireInvoices(openInv);
+  wireMilestones(m.milestones);
+  wireCommissions();
+}
+
+async function viewMyCommissions() {
+  const cs = await api('commissions');
+  const owed = sum(cs.filter((c) => !c.paid_date), (c) => c.amount);
+  const paid = sum(cs.filter((c) => c.paid_date), (c) => c.amount);
+  app.innerHTML = `
+    <div class="pagehead"><div><h1>My commissions</h1><p class="muted">Earned when a client pays. Paid by the 15th of the month after the client pays.</p></div></div>
+    <div class="stats"><div class="stat"><b>${money(owed) || '$0'}</b><span>Earned, not yet paid</span></div><div class="stat"><b>${money(paid) || '$0'}</b><span>Paid to you so far</span></div></div>
+    <section class="panel">${commissionRows(cs, { showName: false })}</section>`;
+}
+
+async function viewContract(id) {
+  const k = await api('contracts/' + id);
+  const left = k.kind === 'Fractional' ? null : Math.max(0, (k.amount || 0) - k.invoiced);
+  app.innerHTML = `
+    <div class="crumb"><a href="#/money">Money</a> · <a href="#/account/${k.account_id}">${esc(k.account)}</a>${k.lead ? ` · <a href="#/lead/${k.lead.id}">${esc(k.lead.title)}</a>` : ''}</div>
+    <div class="pagehead"><div><h1>${esc(k.title)}</h1><p class="muted">${esc(k.account)} · ${esc(k.kind)} · ${kValue(k)} ${kChip(k.status)}</p></div>
+      <div class="actions"><button class="primary" id="new-inv">Record invoice</button></div></div>
+    <div class="stats">
+      <div class="stat"><b>${money(k.invoiced) || '$0'}</b><span>Invoiced</span></div>
+      <div class="stat"><b>${money(k.collected) || '$0'}</b><span>Collected</span></div>
+      <div class="stat"><b>${money(k.invoiced - k.collected) || '$0'}</b><span>Waiting on payment</span></div>
+      ${left !== null ? `<div class="stat"><b>${money(left) || '$0'}</b><span>Not yet invoiced</span></div>` : ''}
+    </div>
+    <div class="cols">
+      <div>
+        <section class="panel"><h2>Billing milestones</h2>
+          ${k.milestones.length ? milestoneRows(k.milestones) : '<p class="muted small" style="margin-top:0">No milestones yet. Add the payment points from the SOW, and the budget dashboard will expect each one in the month you plan to bill it.</p>'}
+          ${k.milestones.length && k.amount ? (() => { const t = sum(k.milestones, (m) => m.amount); return t === k.amount ? `<p class="hint">Milestones add up to the full ${money(k.amount)} fee.</p>` : `<p class="hint" style="color:var(--danger)">Milestones add up to ${money(t)}, and the contract fee is ${money(k.amount)}.</p>`; })() : ''}
+          <form id="ms-form" class="form" style="margin-top:12px">${fieldsHTML(msFields())}<div class="full"><button class="quiet">Add milestone</button></div></form>
+        </section>
+        <section class="panel"><h2>Invoices</h2>${invoiceRows(k.invoices)}</section>
+        <section class="panel"><h2>Commissions on this contract</h2>${commissionRows(k.commissions, { admin: true })}
+          ${k.commissions.some((c) => !c.paid_date) ? '<div class="actions" style="margin-top:12px"><button class="primary" id="pay-picked">Mark ticked as paid today</button></div>' : ''}</section>
+        <section class="panel"><h2>Payments</h2>
+          ${k.payments.length ? `<ul class="list">${k.payments.map((p) => `<li><div class="grow"><b>${money(p.amount)}</b> <span class="small muted">${esc(p.invoice)} · ${esc(p.method || '')}${p.notes ? ' · ' + esc(p.notes) : ''}</span></div>
+            <span class="small muted">${esc(fmtDate(p.paid_date))}</span><button class="link" data-del-pay="${p.id}">Remove</button></li>`).join('')}</ul>` : '<div class="empty">No payments yet.</div>'}
+        </section>
+      </div>
+      <div>
+        <section class="panel"><h2>Sales credit</h2>
+          ${k.credits.length ? `<ul class="list">${k.credits.map((c) => `<li><div class="grow"><b>${esc(c.name)}</b><div class="small muted">${esc(c.role)} · ${c.rate}%${c.months ? ` for the first ${c.months} months` : ''}</div></div><button class="link" data-del-credit="${c.id}">Remove</button></li>`).join('')}</ul>`
+            : '<p class="muted small" style="margin-top:0">Nobody earns commission on this contract.</p>'}
+          <form id="credit-form" class="form" style="margin-top:12px">
+            ${fieldsHTML([
+              { n: 'user_id', l: 'Person', t: 'select', req: true, o: [['', 'Pick one'], ...S.users.filter((u) => u.active).map((u) => [u.id, u.name])] },
+              { n: 'role', l: 'Credit', t: 'select', o: S.creditRoles.map((r) => [r, r]) },
+              { n: 'rate', l: 'Rate (%)', ph: 'Plan default' },
+              { n: 'months', l: 'For how many months', ph: 'Plan default' },
+            ])}
+            <div class="full"><button class="quiet">Add credit</button></div>
+          </form>
+          <p class="hint">Set each person’s rate here to match your commission plan. If you use a higher rate above a quarterly total (TIER_THRESHOLD and TIER_EXTRA in src/worker.js), it shows up as a check on the Money page.</p>
+        </section>
+        <section class="panel"><h2>Contract details</h2>
+          <form id="k-form"><div class="form">${fieldsHTML(contractFields(k.files), k)}</div>
+          <div class="actions" style="margin-top:14px"><button class="primary">Save changes</button><button type="button" class="danger" id="del-k">Delete contract</button></div></form>
+        </section>
+      </div>
+    </div>`;
+  $('#new-inv').onclick = () => newInvoice(k);
+  $('#ms-form').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api(`contracts/${id}/milestones`, { method: 'POST', body: formValues(e.target) }); toast('Milestone added'); rerender(); } catch (err) { toast(err.message, true); }
+  };
+  wireMilestones(k.milestones);
+  $('#k-form').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api('contracts/' + id, { method: 'PUT', body: formValues(e.target) }); toast('Saved'); rerender(); } catch (err) { toast(err.message, true); }
+  };
+  $('#del-k').onclick = async () => {
+    if (!confirm('Delete this contract and its invoices?')) return;
+    try { await api('contracts/' + id, { method: 'DELETE' }); toast('Contract deleted'); location.hash = '#/money'; } catch (err) { toast(err.message, true); }
+  };
+  $('#credit-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const v = formValues(e.target);
+    if (v.rate === '') delete v.rate;
+    if (v.months === '') delete v.months;
+    try { await api(`contracts/${id}/credits`, { method: 'POST', body: v }); toast('Credit added. It applies to payments logged from now on.'); rerender(); } catch (err) { toast(err.message, true); }
+  };
+  app.querySelectorAll('[data-del-credit]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('Remove this credit? Commissions already earned stay.')) return;
+    try { await api('credits/' + b.dataset.delCredit, { method: 'DELETE' }); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+  app.querySelectorAll('[data-del-pay]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('Remove this payment? Unpaid commissions on it are removed too.')) return;
+    try { await api('payments/' + b.dataset.delPay, { method: 'DELETE' }); rerender(); } catch (err) { toast(err.message, true); }
+  }));
+  wireInvoices(k.invoices);
+  wireCommissions();
+}
+
+function contractsPanel(l) {
+  if (!S.me.isAdmin) return '';
+  if (!l.contracts.length && l.stage !== 'Won') return '';
+  return `<section class="panel"><h2>Contract</h2>
+    ${l.contracts.length ? `<ul class="list">${l.contracts.map((k) => `<li><div class="grow"><a class="title" href="#/contract/${k.id}">${esc(k.title)}</a>
+      <div class="small muted">${esc(k.kind)} · ${kValue(k)} · ${money(k.collected) || '$0'} collected</div></div>${kChip(k.status)}</li>`).join('')}</ul>`
+      : '<p class="muted small" style="margin-top:0">This lead is won. Add the signed contract to track invoices, payments, and commissions.</p>'}
+    <button class="${l.contracts.length ? 'quiet' : 'primary'}" id="add-contract">Add contract</button></section>`;
+}
+
+async function refreshMe() {
+  const r = await api('me');
+  Object.assign(S, r);
+  S.me.isAdmin = r.me.role === 'admin';
+  S.users = await api('users');
+  // Name and company come from wrangler.jsonc; colors and logo from Team > Branding.
+  applyBrand(S.brand);
+  $('#brand-footer').textContent = S.brand.company + ' · ';
+  $('#who').innerHTML = `<a href="#/me" title="My profile">${esc(S.me.name)}</a> · <a href="/cdn-cgi/access/logout">Sign out</a>`;
+  $('#nav-team').textContent = S.me.isAdmin ? 'Team' : 'My profile';
+  $('#nav-team').setAttribute('href', S.me.isAdmin ? '#/team' : '#/me');
+  $('#nav-money').textContent = S.me.isAdmin ? 'Money' : 'Commissions';
+  $('#nav-cal').hidden = !S.me.isAdmin;
+}
+
+// ---------- quick update (AI, admins only) ----------
+// Type what happened; the server asks Claude which records to change and sends back a proposal.
+// Nothing is saved until the checked changes are confirmed with Save.
+const AI = { messages: [], busy: false };
+const AI_OFF = 'Quick update is turned off for now. It turns on by itself once the Anthropic API key is added in Cloudflare as the secret ANTHROPIC_API_KEY.';
+const AI_INTRO = 'Tell me what happened in plain words, like a call, a meeting, a new contact, or a next step. I’ll show you what I’d change in the CRM, and nothing is saved until you check it and press Save.';
+function aiSetup() {
+  if (!S.me.isAdmin) return;
+  document.body.classList.add('has-ai');
+  const fab = $('#ai-fab'), panel = $('#ai-panel'), text = $('#ai-text');
+  fab.hidden = false;
+  // Until the Anthropic API key is added in Cloudflare, the box is shown but turned off.
+  if (!S.aiReady) {
+    text.disabled = true; $('#ai-send').disabled = true;
+    text.placeholder = 'Turned off until the API key is added.';
+    fab.title = 'Turned off until the Anthropic API key is added';
+  }
+  const open = (on) => {
+    panel.hidden = !on; fab.hidden = on; fab.setAttribute('aria-expanded', String(on));
+    if (on) {
+      if (!$('#ai-log').children.length) aiAdd('bot intro', `<p>${esc(S.aiReady ? AI_INTRO : AI_OFF)}</p>`);
+      if (S.aiReady) text.focus();
+    } else fab.focus();
+  };
+  fab.onclick = () => open(true);
+  $('#ai-close').onclick = () => open(false);
+  panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+  text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('#ai-form').requestSubmit(); } });
+  $('#ai-form').onsubmit = (e) => { e.preventDefault(); aiSend(); };
+}
+function aiAdd(cls, html) {
+  const log = $('#ai-log');
+  const el = document.createElement('div');
+  el.className = 'ai-msg ' + cls;
+  el.innerHTML = html;
+  log.append(el);
+  log.scrollTop = log.scrollHeight;
+  return el;
+}
+function aiRetirePlans(note) {
+  document.querySelectorAll('#ai-log form.ai-plan:not(.done)').forEach((f) => {
+    f.classList.add('done');
+    f.querySelectorAll('input,button').forEach((b) => (b.disabled = true));
+    f.querySelector('.actions').innerHTML = `<span class="hint">${esc(note)}</span>`;
+  });
+}
+async function aiSend() {
+  const text = $('#ai-text').value.trim();
+  if (!text || AI.busy || !S.aiReady) return;
+  AI.busy = true; $('#ai-send').disabled = true;
+  aiRetirePlans('Replaced by your next message.');
+  aiAdd('me', esc(text));
+  $('#ai-text').value = '';
+  AI.messages.push({ role: 'user', content: text });
+  const wait = aiAdd('bot', '<p class="muted dots">Reading your update</p>');
+  try {
+    const r = await api('assistant/plan', { method: 'POST', body: { messages: AI.messages } });
+    AI.messages.push({ role: 'assistant', content: r.assistant });
+    wait.remove();
+    aiPlan(r);
+  } catch (e) {
+    AI.messages.pop();
+    wait.remove();
+    aiAdd('bot err', `<p>${esc(e.message)}</p>`);
+    $('#ai-text').value = text;
+  } finally {
+    AI.busy = false; $('#ai-send').disabled = !S.aiReady; $('#ai-text').focus();
+  }
+}
+function aiLineHTML(x) {
+  if (!x.from) return `<li><span>${esc(x.label)}:</span> ${esc(x.to)}</li>`;
+  return `<li><span>${esc(x.label)}:</span> <s>${esc(x.from)}</s> → ${esc(x.to)}</li>`;
+}
+function aiPlan(r) {
+  const good = r.changes.filter((c) => !c.error);
+  const bad = r.changes.filter((c) => c.error);
+  const el = aiAdd('bot', `<p>${esc(r.reply || (good.length ? 'Here’s what I’d change.' : 'I didn’t find anything to change.'))}</p>`);
+  if (!r.changes.length) return;
+  const form = document.createElement('form');
+  form.className = 'ai-plan';
+  form.innerHTML = `<div class="ai-changes">
+      ${good.map((c, i) => `<label class="ai-change"><input type="checkbox" checked data-i="${i}"><div><b>${esc(c.target)}</b>${c.why ? `<span class="why">${esc(c.why)}</span>` : ''}
+        <ul>${c.lines.map(aiLineHTML).join('')}</ul></div></label>`).join('')}
+      ${bad.map((c) => `<div class="ai-change bad"><div><b>Skipped</b><span class="why">${esc(c.error)}${c.why ? ` (${esc(c.why)})` : ''}</span></div></div>`).join('')}
+    </div>
+    <div class="actions">${good.length ? '<button class="primary" data-save></button>' : ''}<button type="button" class="quiet" data-discard>${good.length ? 'Discard' : 'OK'}</button></div>`;
+  el.append(form);
+  const save = form.querySelector('[data-save]');
+  const count = () => {
+    const n = form.querySelectorAll('input:checked').length;
+    if (save) { save.textContent = n ? `Save ${n} change${n === 1 ? '' : 's'}` : 'Nothing checked'; save.disabled = !n; }
+  };
+  form.onchange = count; count();
+  form.querySelector('[data-discard]').onclick = () => { aiRetirePlans(good.length ? 'Discarded. Nothing was saved.' : 'Done.'); aiNewTopic(); };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const picked = [...form.querySelectorAll('input:checked')].map((b) => good[Number(b.dataset.i)]);
+    if (!picked.length) return;
+    save.disabled = true; save.textContent = 'Saving…';
+    try {
+      const res = await api('assistant/apply', { method: 'POST', body: { changes: picked } });
+      form.classList.add('done');
+      form.querySelectorAll('input,button').forEach((b) => (b.disabled = true));
+      const ok = res.results.filter((x) => x.ok).length;
+      form.querySelector('.actions').innerHTML = `<div><p><b>${ok === res.results.length ? 'Saved.' : `Saved ${ok} of ${res.results.length}.`}</b></p>
+        <ul class="ai-done">${res.results.map((x) => x.ok
+          ? `<li>✓ <a href="${esc(x.link)}">${esc(x.target)}</a>: ${esc(x.summary)}</li>`
+          : `<li class="no">✗ ${esc(x.target)}: ${esc(x.error)}</li>`).join('')}</ul></div>`;
+      aiNewTopic();
+      route();
+    } catch (err) {
+      toast(err.message, true);
+      count();
+    }
+  };
+}
+// After a save or discard, the next message starts a fresh update.
+function aiNewTopic() {
+  AI.messages = [];
+  aiAdd('sep', 'Ready for the next update.');
+}
+
+(async function start() {
+  const olMsg = new URLSearchParams(location.search).get('outlook');
+  if (olMsg) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    setTimeout(() => toast(olMsg === 'connected' ? 'Outlook connected. Intro emails now send from the CRM.' : olMsg, olMsg !== 'connected'), 600);
+  }
+  try {
+    await refreshMe();
+  } catch (e) {
+    app.innerHTML = `<div class="gate"><h1>${e.status === 403 ? 'Not on the team list yet' : 'Can’t open the CRM'}</h1><p class="muted">${esc(e.message)}</p>
+      <p><a href="/cdn-cgi/access/logout">Sign in with a different email</a></p></div>`;
+    return;
+  }
+  $('#nav').hidden = false;
+  aiSetup();
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "crm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "db:migrate": "wrangler d1 migrations apply crm --remote",
+    "db:migrate:local": "wrangler d1 migrations apply crm --local"
+  },
+  "devDependencies": {
+    "wrangler": "4.160.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // SETUP.md walks through every value marked CHANGE-ME.
+  "name": "crm",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/api/*"]
+  },
+  // Optional: serve the CRM on your own domain (the domain must be on your Cloudflare account).
+  // Cloudflare creates the DNS record and certificate on deploy.
+  // "routes": [{ "pattern": "crm.example.com", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": false,
+  // Every 15 minutes: log replies to intro emails, send due follow-ups, and the morning summary email.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  // Leads, accounts, contacts, notes, and the team list (D1 database "crm").
+  "d1_databases": [
+    { "binding": "DB", "database_name": "crm", "database_id": "CHANGE-ME-d1-database-id", "migrations_dir": "migrations" }
+  ],
+  // Uploaded SOWs and other files (KV namespace "crm-files").
+  "kv_namespaces": [{ "binding": "FILES", "id": "CHANGE-ME-kv-namespace-id" }],
+  "vars": {
+    // Your branding. Shown in the header, emails, invoices, and the AI assistant's instructions.
+    "APP_NAME": "CRM",
+    "COMPANY_NAME": "Your Company",
+    // The address people open the CRM at, with no trailing slash. Used for links in emails.
+    "APP_URL": "https://crm.CHANGE-ME.workers.dev",
+    // Your time zone (IANA name, like America/Chicago or Europe/London).
+    // Due dates, the 6:30 AM summary, and follow-up send hours use it.
+    "TIMEZONE": "America/New_York",
+    // Emails that become admins the first time they sign in, comma separated.
+    "ADMIN_EMAILS": "you@example.com",
+    // Cloudflare Access (sign-in). These are identifiers, not secrets.
+    "ACCESS_TEAM_DOMAIN": "https://CHANGE-ME.cloudflareaccess.com",
+    "ACCESS_AUD": "CHANGE-ME-access-application-audience-tag",
+    // Optional: a Microsoft Entra app for sending intro emails from Outlook. Leave both blank to turn Outlook off.
+    // These IDs aren't secret. The client secret is a Worker secret named MS_CLIENT_SECRET.
+    "MS_CLIENT_ID": "",
+    "MS_TENANT_ID": ""
+  }
+}
